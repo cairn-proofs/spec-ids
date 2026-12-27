@@ -1,4 +1,4 @@
-# Project rules for `npm run sast`. They run offline, next to the Semgrep Registry packs that the script names.
+# Project rules for `npm run sast`, which runs Opengrep. The syntax is the Semgrep rule syntax.
 # This tool runs git as a child process and reads files of the repository it checks, so these rules forbid the ways to
 # turn that input into code or into a shell command.
 rules:

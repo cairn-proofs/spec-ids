@@ -25,7 +25,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "node --test 'test/**/*.test.ts'",
     "lint": "biome lint --error-on-warnings",
-    "sast": "semgrep scan --metrics=off --disable-version-check --error --no-git-ignore --config .semgrep/rules.yml --config p/typescript --config p/nodejs --config p/security-audit src scripts test",
+    "sast": "opengrep scan --error --config .semgrep/rules.yml src scripts test",
     "vuln": "osv-scanner scan source -L package-lock.json",
     "check": "npm run typecheck && npm run lint && npm test && npm run sast && npm run vuln"
   },

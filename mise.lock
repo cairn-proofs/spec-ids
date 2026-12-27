@@ -49,6 +49,23 @@ checksum_source = "mise-versions"
 url = "https://github.com/google/osv-scanner/releases/download/v2.8.0/osv-scanner_windows_amd64.exe"
 url_api = "https://api.github.com/repos/google/osv-scanner/releases/assets/893654841"
 
+[[tools."aqua:opengrep/opengrep"]]
+version = "2.2.0"
+backend = "aqua:opengrep/opengrep"
+specifiers = ["2.2.0"]
+
+[tools."aqua:opengrep/opengrep"."platforms.macos-arm64"]
+checksum = "sha256:d7883ca87e3f6370cf3c86719ac478c688bbc91a6a959b52ed513b4e55f26618"
+checksum_source = "mise-versions"
+url = "https://github.com/opengrep/opengrep/releases/download/v2.2.0/opengrep_osx_arm64"
+url_api = "https://api.github.com/repos/opengrep/opengrep/releases/assets/890820435"
+
+[tools."aqua:opengrep/opengrep"."platforms.macos-x64"]
+checksum = "sha256:764387bef0eab6ce0ce211c4e7c515530a772c1bd08c28e6863963bbe77035fc"
+checksum_source = "mise-versions"
+url = "https://github.com/opengrep/opengrep/releases/download/v2.2.0/opengrep_osx_x86"
+url_api = "https://api.github.com/repos/opengrep/opengrep/releases/assets/890820447"
+
 [[tools.node]]
 version = "26.13.0"
 backend = "core:node"
@@ -90,9 +107,3 @@ specifiers = ["2.4.2"]
 
 [tools."npm:@fission-ai/openspec".provenance]
 repository = "github.com/Fission-AI/OpenSpec"
-
-[[tools."pipx:semgrep"]]
-version = "1.166.0"
-backend = "pipx:semgrep"
-specifiers = ["1.166.0"]
-uv = { path = ".mise/locks/pipx-semgrep/1.166.0", digest = "sha256:041c866002fb9201c30e1db99cb69075c30b12ea722253132c05f7fdd446f099" }

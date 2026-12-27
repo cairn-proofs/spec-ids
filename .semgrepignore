@@ -1,8 +1,0 @@
-# Paths that hold no code of this project. With --no-git-ignore, Semgrep also scans untracked files, so list the generated folders too.
-node_modules/
-dist/
-.agents/
-.claude/
-.kiro/
-test/fixtures/
-openspec/
