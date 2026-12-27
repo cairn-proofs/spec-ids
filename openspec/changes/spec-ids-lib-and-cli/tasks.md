@@ -99,17 +99,17 @@
 
 ## 8. Release
 
-- [ ] 8.1 Commit the files that this change adds or changes, including
+- [x] 8.1 Commit the files that this change adds or changes, including
   `openspec/changes/spec-ids-lib-and-cli/` without its `.kiro/` folder. Do not commit the files
   that were untracked or changed before the change: `.agents/`, `.claude/`, `.kiro/`, `mise.toml`,
   `openspec/specs/.gitkeep`, `openspec/changes/archive/.gitkeep` and `openspec/config.yaml`. Push
   the branch `2-build-the-spec-ids-library-and-command-line-tool` to `origin`. Verify that
   `git status --short` lists only those files and that
   `git rev-parse HEAD` equals `git rev-parse origin/2-build-the-spec-ids-library-and-command-line-tool`.
-- [ ] 8.2 Create the annotated tag `v0.1.0` on `HEAD` and push it to `origin`, as
+- [x] 8.2 Create the annotated tag `v0.1.0` on `HEAD` and push it to `origin`, as
   [Release](design.md#release) states. Verify that `git ls-remote --tags origin v0.1.0` lists the
   tag.
-- [ ] 8.3 In an empty temporary folder, run `npm install github:cairn-proofs/spec-ids#v0.1.0`.
+- [x] 8.3 In an empty temporary folder, run `npm install github:cairn-proofs/spec-ids#v0.1.0`.
   Verify that `npx spec-ids --version` writes `0.1.0`, and that `npx spec-ids check` writes
   `[ledger] openspec/spec-ids.yaml does not exist.` and exits with status 1.
 
