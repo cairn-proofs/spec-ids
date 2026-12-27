@@ -2,3 +2,5 @@
 .env
 mise.local.toml
 .workflow-output/
+dist/
+node_modules/

@@ -1,0 +1,749 @@
+# cairn-proofs ab9ddcb
+### Requirement: [ACCESS-001] IAM-Enforced Access Control on All Operations
+#### Scenario: [ACCESS-001.01] Unauthorized push is denied with insufficient-permissions error
+#### Scenario: [ACCESS-001.02] Unauthorized query is denied with insufficient-permissions error
+### Requirement: [ACCESS-003] Read-Only Auditor Access Scope
+#### Scenario: [ACCESS-003.01] Auditor can pull, verify, and query but cannot push or sign
+#### Scenario: [ACCESS-003.02] Project-scoped auditor cannot query another project in the same tenant
+#### Scenario: [ACCESS-003.03] Tenant partition is exact-match scoped and unscoped Scan is denied
+### Requirement: [ACCESS-004] CloudTrail Logging of All Access Events
+#### Scenario: [ACCESS-004.01] Successful and denied operations both appear in CloudTrail
+#### Scenario: [ACCESS-004.02] Archive and index deletes are recorded as data events
+#### Scenario: [ACCESS-004.03] Deployment preflight requires delete data-event coverage
+### Requirement: [ACCESS-005] Dedicated Alias-Movement Authorization Boundary
+#### Scenario: [ACCESS-005.01] Alias movement is a dedicated grant, not embedded in push or sign
+#### Scenario: [ACCESS-005.02] Authorized alias movement via the dedicated grant succeeds
+#### Scenario: [ACCESS-005.03] Registry authorization denial is surfaced legibly
+#### Scenario: [ACCESS-005.04] Digest-anchored verification backstops an out-of-band alias repoint
+### Requirement: [ACCESS-002] Producer Scoping by Project Within a Tenant
+#### Scenario: [ACCESS-002.01] Producer scoped to project X cannot push to project Y
+### Requirement: [ACCESS-006] Least-Privilege Operator Principal
+#### Scenario: [ACCESS-006.01] Operator can deploy and operate but cannot move an alias by operating
+#### Scenario: [ACCESS-006.02] A verifying consumer's verdict is unaffected by Operator access
+### Requirement: [ACCESS-007] Dedicated Pruner Authorization Boundary
+#### Scenario: [ACCESS-007.01] Pruner role is distinct and not assumable by other roles
+#### Scenario: [ACCESS-007.02] Pipeline roles cannot delete artifacts or index records
+#### Scenario: [ACCESS-007.03] Pruner session without MFA is refused
+#### Scenario: [ACCESS-007.05] Only IAM users can be designated pruners
+#### Scenario: [ACCESS-007.06] cairn prune obtains the pruner session itself
+#### Scenario: [ACCESS-007.04] Pruner cannot delete outside its project
+### Requirement: [ACCESS-008] Pruner Cannot Alter Retention
+#### Scenario: [ACCESS-008.01] Pruner grant cannot shorten or bypass retention
+#### Scenario: [ACCESS-008.02] Pruner cannot delete a retained object version
+#### Scenario: [ACCESS-008.03] Pruner cannot erase the audit trail
+### Requirement: [ACCESS-009] Operator Cannot Change Retention Configuration
+#### Scenario: [ACCESS-009.01] Operator cannot add a lifecycle rule
+#### Scenario: [ACCESS-009.02] Operator cannot shorten the retention period
+#### Scenario: [ACCESS-009.03] No pipeline role can set or clear a legal hold
+#### Scenario: [ACCESS-009.04] Operator cannot change a repository policy
+#### Scenario: [ACCESS-009.05] Operator cannot silence the deletion alarms
+### Requirement: [ACCESS-010] Stack-Owned Artifact Repository Policy
+#### Scenario: [ACCESS-010.01] Only the pruner can delete images
+#### Scenario: [ACCESS-010.02] Only the stack deployment can change lifecycle or repository policy
+#### Scenario: [ACCESS-010.04] No principal can archive or force-delete around the pruner
+#### Scenario: [ACCESS-010.03] No cross-account grant
+### Requirement: [INGEST-001] Artifact Taxonomy Is Strictly Governed
+#### Scenario: [INGEST-001.01] A signature is an Artifact but not a Bundle
+#### Scenario: [INGEST-001.02] A producer file is a Content_Layer, not an Artifact
+#### Scenario: [INGEST-001.03] The genus spans every stored object
+### Requirement: [INGEST-002] Ingestion Interfaces
+#### Scenario: [INGEST-002.01] CLI push via ORAS
+#### Scenario: [INGEST-002.02] SDK push from automated pipeline
+#### Scenario: [INGEST-002.03] API push from external producer
+#### Scenario: [INGEST-002.04] One content layer per file holds across every ingestion path
+### Requirement: [INGEST-003] File Size Constraint
+#### Scenario: [INGEST-003.01] File within size limit accepted
+#### Scenario: [INGEST-003.02] Oversized file rejected by advisory descriptor check
+#### Scenario: [INGEST-003.03] Spoofed descriptor size caught by byte-true check
+#### Scenario: [INGEST-003.04] Bundle constraints property — size and layer count enforced together
+#### Scenario: [INGEST-003.05] Empty bundle rejected (too few layers)
+#### Scenario: [INGEST-003.06] Layer-count maximum is inclusive at 300
+### Requirement: [INGEST-004] Bundle Identity Is Pure Content Addressing
+#### Scenario: [INGEST-004.01] Same content member set re-pushed yields the identical digest
+#### Scenario: [INGEST-004.02] Distinct content bytes yield a distinct digest
+#### Scenario: [INGEST-004.03] Ambient state never enters identity
+### Requirement: [INGEST-005] Producer Claim Carried as Signed Attestation Referrer
+#### Scenario: [INGEST-005.01] Producer claim is carried as a valid in-toto Statement
+#### Scenario: [INGEST-005.02] Claim resolved via the Referrers API, read from the Statement predicate
+#### Scenario: [INGEST-005.03] Statement with a mismatched predicateType is rejected
+#### Scenario: [INGEST-005.04] Statement subject must agree with the envelope subject
+#### Scenario: [INGEST-005.05] Statement carrying not exactly one subject is rejected
+#### Scenario: [INGEST-005.06] Attestation referrer whose subject is foreign-scope content is rejected
+#### Scenario: [INGEST-005.07] One content, many attestations
+#### Scenario: [INGEST-005.08] Content manifest and Attestation referrer are signed independently
+#### Scenario: [INGEST-005.09] Assessment period is producer-supplied in the claim, never derived
+### Requirement: [INGEST-006] Manifest Digest Computation
+#### Scenario: [INGEST-006.01] Digest computed at ingestion
+#### Scenario: [INGEST-006.02] Digest computation determinism
+#### Scenario: [INGEST-006.03] Manifest input is deterministic over the content member set
+#### Scenario: [INGEST-006.04] Tool-injected creation timestamp is pinned, not wall-clock
+### Requirement: [INGEST-007] Integrity Check on Ingestion
+#### Scenario: [INGEST-007.01] Client-provided digest matches computed digest
+#### Scenario: [INGEST-007.02] Client-provided digest does not match
+#### Scenario: [INGEST-007.03] Digest verification correctness
+### Requirement: [INGEST-008] Manifest Digest Returned on Successful Ingestion
+#### Scenario: [INGEST-008.01] Successful ingestion confirmation
+### Requirement: [INGEST-009] Bundling Multiple Files
+#### Scenario: [INGEST-009.01] Bundle with multiple related files accepted
+### Requirement: [INGEST-010] OCI Manifest Structure
+#### Scenario: [INGEST-010.01] Bundle represented as OCI manifest
+### Requirement: [INGEST-011] OCI Media Type per Layer
+#### Scenario: [INGEST-011.01] Layer tagged with descriptive OCI media type
+### Requirement: [INGEST-012] Scope of Stored Artifacts
+#### Scenario: [INGEST-012.01] Reference artifact with no control linkage is stored and retrievable
+### Requirement: [INGEST-013] Manifest-Level Annotations Required and Optional (Including Supersedes)
+#### Scenario: [INGEST-013.01] Bundle with only the required identity annotations accepted
+#### Scenario: [INGEST-013.02] Bundle citing controls without an explicit control-family accepted
+#### Scenario: [INGEST-013.03] Supersedes claim declares replacement of prior bundles
+#### Scenario: [INGEST-013.04] Bundle supersession protocol
+#### Scenario: [INGEST-013.05] Malformed control identifier rejected
+### Requirement: [INGEST-014] Layer-Level Annotations Required and Optional
+#### Scenario: [INGEST-014.01] Layer with original filename annotation accepted
+#### Scenario: [INGEST-014.02] Optional layer annotations accepted
+### Requirement: [INGEST-015] Content-Addressable Deduplication
+#### Scenario: [INGEST-015.01] Identical content across bundles stored once (blob-level)
+#### Scenario: [INGEST-015.02] Re-pushed identical bundle resolves to one identity (bundle-level)
+### Requirement: [INGEST-016] Config_Blob Media Type and Content-Descriptive Fields
+#### Scenario: [INGEST-016.01] Content-descriptive Config_Blob with required media type accepted
+### Requirement: [INGEST-017] Rejection of Bundles Missing Required Fields
+#### Scenario: [INGEST-017.01] Missing required manifest annotation rejected
+#### Scenario: [INGEST-017.05] Missing required layer annotation rejected
+#### Scenario: [INGEST-017.06] Invalid Config_Blob rejected
+#### Scenario: [INGEST-017.07] Bundle validation completeness
+### Requirement: [INGEST-020] ECR Tag Immutability Enabled
+#### Scenario: [INGEST-020.01] Repository created with alias-scoped tag mutability exclusion
+#### Scenario: [INGEST-020.02] Canonical tags remain immutable
+#### Scenario: [INGEST-020.03] Exclusion filters never match a canonical tag
+### Requirement: [INGEST-021] ECR Tag Format
+#### Scenario: [INGEST-021.01] Canonical tag carries the kind and digest-prefix segments
+#### Scenario: [INGEST-021.02] Multi-file bundle is addressed without naming any single member
+#### Scenario: [INGEST-021.03] Bundles of any content format receive the identical tag form
+#### Scenario: [INGEST-021.04] Reproducible digest makes re-push derive the identical tag
+#### Scenario: [INGEST-021.05] Tag collision across distinct digests fails closed
+#### Scenario: [INGEST-021.06] Tag form is discriminated by a reserved token, not by arity
+#### Scenario: [INGEST-021.07] Reserved-token namespace is leading-underscore and fail-closed on unallocated tokens
+#### Scenario: [INGEST-021.08] Tag is minted by the pipeline after validation, not by the pusher
+#### Scenario: [INGEST-021.09] Tag format round-trip
+### Requirement: [INGEST-022] Alias Tag Forms
+#### Scenario: [INGEST-022.01] Named alias parsed and round-tripped
+#### Scenario: [INGEST-022.02] Channel pointer parsed and round-tripped
+#### Scenario: [INGEST-022.03] Malformed reserved-token tag fails closed
+#### Scenario: [INGEST-022.04] Alias tag cannot collide with a canonical tag
+### Requirement: [INGEST-023] Alias Set and Move Operation
+#### Scenario: [INGEST-023.01] Alias set to a filed digest succeeds
+#### Scenario: [INGEST-023.02] Alias to an unfiled digest is rejected
+#### Scenario: [INGEST-023.03] Move atomically repoints an existing alias
+### Requirement: [INGEST-024] Alias Tags Do Not Carry the Verification Guarantee
+#### Scenario: [INGEST-024.01] Verify resolves an alias to its digest
+#### Scenario: [INGEST-024.02] Mutable alias is labeled as such on retrieval
+### Requirement: [INGEST-026] Manifest_Digest as Canonical Identifier
+#### Scenario: [INGEST-026.01] Manifest_Digest used as canonical identifier across subsystems
+### Requirement: [INGEST-028] Reject Push Using Existing Immutable Tag
+#### Scenario: [INGEST-028.01] Duplicate canonical tag push rejected
+#### Scenario: [INGEST-028.02] Existing alias tag may be repointed by an authorized move
+### Requirement: [INGEST-029] Reject Invalid Artifact_Kind
+#### Scenario: [INGEST-029.01] Invalid artifact-kind rejected with allowed canonical values
+#### Scenario: [INGEST-029.02] A canonical value is accepted unchanged
+#### Scenario: [INGEST-029.03] An alias normalizes on input to its canonical value
+#### Scenario: [INGEST-029.05] Unknown token fails closed
+#### Scenario: [INGEST-029.06] Artifact-kind vocabulary enforced as part of bundle validation completeness
+#### Scenario: [INGEST-029.07] Alias-set global uniqueness is enforced
+### Requirement: [INGEST-030] Pipeline-Internal Artifact Filtering Before Bundle Validation
+#### Scenario: [INGEST-030.01] Producer_Attestation_Referrer push triggers validation of content and claim
+#### Scenario: [INGEST-030.02] Content-only manifest push is skipped until its attestation arrives
+#### Scenario: [INGEST-030.03] Notation signature referrer push is skipped, not failed
+#### Scenario: [INGEST-030.04] OCI empty/referrer config manifest is skipped, not failed
+#### Scenario: [INGEST-030.05] OCI image index push is skipped, not failed
+#### Scenario: [INGEST-030.06] Unrecognized artifact is skipped and left inert
+#### Scenario: [INGEST-030.07] Pipeline-stage pushes are dropped upstream; the in-handler classifier still gates whatever reaches it
+### Requirement: [INGEST-031] Push By Digest (Untagged Admission)
+#### Scenario: [INGEST-031.01] Successful push by digest, untagged
+#### Scenario: [INGEST-031.02] Untagged admission leaves the validation trigger unchanged
+#### Scenario: [INGEST-031.03] Address is eventually consistent
+### Requirement: [INGEST-032] Producer CLI Invocation Is Unambiguous and Self-Documenting
+#### Scenario: [INGEST-032.01] Named-switch push maps each file to exactly one layer
+#### Scenario: [INGEST-032.02] Missing required option fails loud
+#### Scenario: [INGEST-032.03] No optional input is positionally interleaved with files
+#### Scenario: [INGEST-032.04] Producer command is self-documenting
+#### Scenario: [INGEST-032.05] A single fully-qualified target populates all three identity coordinates
+#### Scenario: [INGEST-032.06] Identity coordinates resolve from environment variables
+#### Scenario: [INGEST-032.07] A configured default target needs no per-command flags, and explicit arguments override it
+### Requirement: [INGEST-018] Uniform ECR Repository Path Grammar
+#### Scenario: [INGEST-018.01] Uniform repository path constructed correctly
+#### Scenario: [INGEST-018.02] Repository locator construction property
+#### Scenario: [INGEST-018.03] Producing identity is not a path segment (colocation)
+### Requirement: [TUI-001] Read-only AWS access surface
+#### Scenario: [TUI-001.01] TUI session issues only allowlisted read operations
+#### Scenario: [TUI-001.02] Attempt to issue a non-allowlisted call is structurally prevented
+### Requirement: [TUI-002] Bundle listing via sanctioned access paths
+#### Scenario: [TUI-002.01] All-bundles list is assembled from ECR-derived projects
+#### Scenario: [TUI-002.02] List construction never scans the table
+#### Scenario: [TUI-002.03] Malformed repository name is skipped, not used to scope a query
+#### Scenario: [TUI-002.04] Display names are resolved from the identity registry, not the path
+### Requirement: [TUI-003] Terminal-render safety for untrusted stored values
+#### Scenario: [TUI-003.01] Stored value containing escape sequences renders as inert text
+#### Scenario: [TUI-003.02] Render safety applies across all views
+### Requirement: [TUI-004] Caller-scoped read access
+#### Scenario: [TUI-004.01] TUI runs under the operator's credentials
+### Requirement: [TUI-005] Bundle lifecycle and cross-reference detail
+#### Scenario: [TUI-005.01] Detail pane renders lifecycle and cross-references from the metadata row
+#### Scenario: [TUI-005.02] OSCAL section is omitted when the bundle carries no OSCAL data
+#### Scenario: [TUI-005.03] Suggested verify command is inert and not auto-executed
+#### Scenario: [TUI-005.04] ECR manifest and S3 object detail are fetched lazily on selection
+#### Scenario: [TUI-005.05] Operator drills into the bundle's pretty-printed raw manifest
+#### Scenario: [TUI-005.06] Raw manifest renders as inert text
+### Requirement: [TUI-006] Control-scoped bundle listing
+#### Scenario: [TUI-006.01] Control view lists bundles citing a control
+### Requirement: [TUI-007] Dead-letter-queue health from queue depth
+#### Scenario: [TUI-007.01] Health bar shows per-DLQ depth
+#### Scenario: [TUI-007.02] DLQ health never consumes messages
+### Requirement: [TUI-008] Paginated listing without truncation
+#### Scenario: [TUI-008.01] Multi-page result set is fully reachable
+### Requirement: [TUI-009] Surface ECR-present bundles absent from the Metadata_Index
+#### Scenario: [TUI-009.01] A did-not-land bundle is classified as an unvalidated bundle
+#### Scenario: [TUI-009.02] A pipeline-internal artifact is identified by what it is
+#### Scenario: [TUI-009.03] Resource-reference referrer is identified by artifactType, not mis-bucketed as index
+#### Scenario: [TUI-009.04] Signing and archive columns reflect classification, not a blanket marker
+#### Scenario: [TUI-009.05] Classification rides only sanctioned read paths
+#### Scenario: [TUI-009.06] A manifest-read failure degrades to an unclassified label
+#### Scenario: [TUI-009.07] Classification label renders as inert text
+#### Scenario: [TUI-009.08] Validated bundles remain sourced from the Metadata_Index
+### Requirement: [TUI-010] Live watch refresh
+#### Scenario: [TUI-010.01] Watch mode refreshes the active view from reads alone
+#### Scenario: [TUI-010.02] Toggling watch surfaces the resulting state
+#### Scenario: [TUI-010.03] On-demand refresh surfaces invocation and completion
+### Requirement: [TUI-011] Project-scoped bundle listing via operator-supplied project ID
+#### Scenario: [TUI-011.01] Operator lists a known project directly
+#### Scenario: [TUI-011.02] Project is reachable despite no live ECR repository
+#### Scenario: [TUI-011.03] Project listing rides only sanctioned access paths
+#### Scenario: [TUI-011.04] Sanctioned read error surfaces without terminating the session
+### Requirement: [TUI-012] OCI referrer relationship visibility and navigation
+#### Scenario: [TUI-012.01] Selecting a bundle surfaces its signature and WORM_Receipt referrers
+#### Scenario: [TUI-012.02] Referrer fetch rides only sanctioned read paths
+#### Scenario: [TUI-012.03] Operator navigates from a bundle to a referrer and back to the subject
+#### Scenario: [TUI-012.04] Hostile referrer field renders as inert text
+#### Scenario: [TUI-012.05] Absent or unreadable referrers degrade without terminating the session
+### Requirement: [TUI-013] Referrer grouping under the primary artifact in the all-bundles list
+#### Scenario: [TUI-013.01] A bundle's referrers render as collapsible children of the primary
+#### Scenario: [TUI-013.02] A referrer-less primary renders as a leaf with no expand affordance
+#### Scenario: [TUI-013.03] An orphaned referrer surfaces in the unattached group
+#### Scenario: [TUI-013.04] Grouping rides only sanctioned read paths
+#### Scenario: [TUI-013.05] Grouped referrer fields render as inert text
+### Requirement: [TUI-014] Image-index entries are hidden by default behind an operator toggle
+#### Scenario: [TUI-014.01] Image-index entries are hidden by default with a count indication
+#### Scenario: [TUI-014.02] Toggle reveals and re-hides image-index entries without a re-fetch
+#### Scenario: [TUI-014.03] Hidden-index choice persists across a watch-tick rebuild and affects nothing else
+### Requirement: [TUI-015] Create-date populated for every all-bundles row
+#### Scenario: [TUI-015.01] Indexed primary shows its stored create-date
+#### Scenario: [TUI-015.02] Unindexed referrer child shows the AWS push timestamp
+#### Scenario: [TUI-015.03] Unattached orphan referrer shows the AWS push timestamp
+#### Scenario: [TUI-015.04] Synthetic group-header is column-complete
+#### Scenario: [TUI-015.05] Producer-supplied manifest annotation never becomes the displayed create-date
+#### Scenario: [TUI-015.06] Create-date is obtained without any extra AWS read
+### Requirement: [TUI-016] Retention status in the bundle detail view
+#### Scenario: [TUI-016.01] Expired bundle shows its Retain_Until and an expired status
+#### Scenario: [TUI-016.02] Missing or malformed annotation shows unknown
+#### Scenario: [TUI-016.03] TUI offers no delete action
+### Requirement: [VERIFY-001] Index-Independent Re-Verification
+#### Scenario: [VERIFY-001.01] Verification issues no Metadata_Index calls
+#### Scenario: [VERIFY-001.02] Verification survives a destroyed or unreachable index
+#### Scenario: [VERIFY-001.03] Discovery requires the index, verification does not
+### Requirement: [VERIFY-002] Byte-Exact Verification
+#### Scenario: [VERIFY-002.01] Byte-distinct but semantically-equivalent documents are distinct artifacts
+#### Scenario: [VERIFY-002.02] Verification is content-type agnostic
+#### Scenario: [VERIFY-002.03] Manifest commits to all layers
+### Requirement: [DEPLOY-001] Customer_Hosted deployment mode
+#### Scenario: [DEPLOY-001.01] Customer_Hosted single-account deployment
+#### Scenario: [DEPLOY-001.02] Vendor-operated, customer-custodied delivery
+#### Scenario: [DEPLOY-001.03] Every tenant belongs to exactly one org via a mandatory org-id segment
+### Requirement: [DEPLOY-002] Region pinning at Cairn initialization
+#### Scenario: [DEPLOY-002.01] Deployment region locked to Cairn initialization region
+#### Scenario: [DEPLOY-002.03] Region code derived from registry; unregistered region rejected
+### Requirement: [DEPLOY-003] All artifact storage resources resident in deployment region
+#### Scenario: [DEPLOY-003.01] Storage resources colocated in deployment region
+#### Scenario: [DEPLOY-003.02] No silent cross-region replication
+### Requirement: [DEPLOY-004] Remote-region producers push to designated deployment region
+#### Scenario: [DEPLOY-004.01] Remote-region producer pushes to deployment-region ECR endpoint
+### Requirement: [DEPLOY-005] WORM_Enabled deployment-time parameter (cross-reference)
+#### Scenario: [DEPLOY-005.01] WORM_Enabled set at provisioning is immutable
+### Requirement: [ENCRYPT-001] TLS 1.2+ for All Data in Transit
+#### Scenario: [ENCRYPT-001.01] Producer push over TLS 1.2 or higher
+#### Scenario: [ENCRYPT-001.02] Downgrade attempt is refused
+### Requirement: [ENCRYPT-002] Encryption at Rest with KMS CMK
+#### Scenario: [ENCRYPT-002.01] ECR, S3, and DynamoDB configured with CMKs
+### Requirement: [ENCRYPT-003] Signing Key Custody in KMS HSM
+#### Scenario: [ENCRYPT-003.01] Signing happens inside the HSM
+### Requirement: [ENCRYPT-004] Integrity-Mismatch Alarming on Archive
+#### Scenario: [ENCRYPT-004.01] Mismatched archived blob raises IntegrityMismatch alarm
+#### Scenario: [ENCRYPT-004.02] Digest verification correctness
+### Requirement: [IDREG-001] Control-plane identity registry for opaque-id display-name resolution
+#### Scenario: [IDREG-001.01] A rename is a single-item registry write, not an index rewrite
+#### Scenario: [IDREG-001.02] Display names never appear outside the registry
+#### Scenario: [IDREG-001.03] Losing the registry costs only display names
+### Requirement: [META-001] Queryable artifact index by core dimensions
+#### Scenario: [META-001.02] Invalid query parameter is rejected
+#### Scenario: [META-001.03] Core query by project, filtered on a system-bounded status
+#### Scenario: [META-001.04] No unscoped Scan and no Local Secondary Index on any tenant-PK plane
+### Requirement: [META-002] Automatic Metadata_Index updates from pipeline stages
+#### Scenario: [META-002.01] Signing stage updates Metadata_Index with signing status
+#### Scenario: [META-002.05] createdAt is the first-seen time, not a producer-supplied timestamp
+#### Scenario: [META-002.06] Metadata_Index record carries no producer-claim attributes
+### Requirement: [META-005] Cross-reference storage between ECR, S3, and Signing_Profile
+#### Scenario: [META-005.01] Metadata record carries ECR, S3, and signing-profile references
+#### Scenario: [META-005.02] Artifact reference cross-reference is a projection of the referrer, for any artifact
+### Requirement: [META-007] Conditional writes prevent concurrent update races
+#### Scenario: [META-007.01] Complementary create-collision merges instead of discarding
+#### Scenario: [META-007.02] Stale update is rejected via event-timestamp guard
+#### Scenario: [META-007.03] Re-processing an already-recorded bundle is a non-failing no-op
+### Requirement: [META-008] Per-layer descriptor projection for every bundle layer
+#### Scenario: [META-008.02] A layer's enrichment is carried in-place, not in a separate list
+#### Scenario: [META-008.04] Referrer blobs are excluded from the layer list
+### Requirement: [META-009] Pagination with maximum page size
+#### Scenario: [META-009.01] Large result set is returned in 100-item pages with token
+### Requirement: [META-010] Empty result set for no-match queries
+#### Scenario: [META-010.01] No-match query returns empty page rather than error
+### Requirement: [META-011] Reject invalid or malformed query parameters
+#### Scenario: [META-011.01] Unrecognized field name is rejected with descriptive error
+### Requirement: [META-012] Deterministic derived identity over the canonical Manifest_Digest
+#### Scenario: [META-012.01] Derived identity is uuid5 over the canonical prefixed digest
+#### Scenario: [META-012.02] Re-derivation byte-matches the minted referrer
+#### Scenario: [META-012.03] Reproducible content digest yields a stable derived identity across re-pushes
+#### Scenario: [META-012.04] Borne identity is preserved alongside, not overwritten
+### Requirement: [META-004] List all bundles for a project
+#### Scenario: [META-004.01] Project-scoped list returns every bundle
+### Requirement: [OBS-001] OpenTelemetry as Standard Observability Infrastructure
+#### Scenario: [OBS-001.01] Lambda pipeline function instrumented with ADOT
+#### Scenario: [OBS-001.02] Service-layer component uses OpenTelemetry
+### Requirement: [OBS-002] W3C Trace Context Extraction with Span Fallback
+#### Scenario: [OBS-002.01] Traceparent and baggage headers present on invocation
+#### Scenario: [OBS-002.02] Headers absent — fall back to active span
+### Requirement: [OBS-003] Per-Invocation Span with Deterministic Scope Closure
+#### Scenario: [OBS-003.01] Span created at invocation entry and logs carry traceId/sessionId
+#### Scenario: [OBS-003.02] Scope closed on normal exit
+#### Scenario: [OBS-003.03] Scope closed on exceptional exit
+### Requirement: [OBS-004] Pipeline-Specific Field Attachment with Standard Key Names
+#### Scenario: [OBS-004.01] Standard field uses ObservabilityKeys constant
+#### Scenario: [OBS-004.02] Pipeline-specific field uses camelCase
+### Requirement: [OBS-005] Trace Correlation Preserved Across Async Boundaries
+#### Scenario: [OBS-005.01] Context propagates through a thread pool executor
+#### Scenario: [OBS-005.02] Context propagates through an async callback
+### Requirement: [OBS-006] Per-Invocation Ambient State Uses OpenTelemetry Baggage
+#### Scenario: [OBS-006.01] set_baggage attaches a field that downstream logs and spans inherit
+#### Scenario: [OBS-006.02] Baggage propagates across asyncio task spawns within the same invocation
+#### Scenario: [OBS-006.03] Project-local MDC dictionary is prohibited
+#### Scenario: [OBS-006.04] Baggage keys flowing into structured log output are restricted to an allow-list
+### Requirement: [OBS-007] Structured JSON Formatter with Guaranteed Base Fields
+#### Scenario: [OBS-007.01] Log record contains all four base fields
+#### Scenario: [OBS-007.02] Pipeline-specific fields serialized alongside base fields
+### Requirement: [OBS-008] Structured JSON Log Per Pipeline Stage Invocation
+#### Scenario: [OBS-008.01] Successful stage invocation log
+#### Scenario: [OBS-008.02] Failed stage invocation log
+#### Scenario: [OBS-008.03] Validation failure reason is diagnosable from CloudWatch Logs alone
+### Requirement: [OBS-009] CloudWatch Metric Namespace, Names, and Dimensions
+#### Scenario: [OBS-009.01] Metric emitted under qualified namespace with required dimensions
+#### Scenario: [OBS-009.02] TenantId dimension carried on per-bundle metrics
+#### Scenario: [OBS-009.03] ArtifactKind dimension is sourced from the validated claim
+#### Scenario: [OBS-009.04] QueryLatency reported in milliseconds
+#### Scenario: [OBS-009.05] ValidationSkipped emitted for a pipeline-internal artifact
+### Requirement: [OBS-010] Metric Emission via EMF (Embedded Metric Format)
+#### Scenario: [OBS-010.01] Lambda handler emits a metric via EMF, no PutMetricData IAM permission needed
+#### Scenario: [OBS-010.02] Lambda execution role explicitly excludes cloudwatch:PutMetricData
+#### Scenario: [OBS-010.03] Handler missing the log_metrics decorator is rejected in review
+### Requirement: [OBS-011] CloudWatch Alarms for Pipeline Failures
+#### Scenario: [OBS-011.01] DLQ depth above zero trips alarm
+#### Scenario: [OBS-011.02] Non-production deployment without opt-in disables alarm actions
+#### Scenario: [OBS-011.03] No failure-count alarms or skip-rate dashboard are provisioned
+#### Scenario: [OBS-011.04] Production deployment enables alarm actions
+#### Scenario: [OBS-011.05] Non-production opt-in enables alarm actions
+#### Scenario: [OBS-011.06] DeadLetterErrors alarm exists for every pipeline Lambda
+#### Scenario: [OBS-011.07] DLQ write failure is visible but does not page while actions are disabled
+### Requirement: [OBS-013] SNS Notification on Alarm State Transition
+#### Scenario: [OBS-013.01] Action-enabled alarm transition publishes to SNS
+#### Scenario: [OBS-013.02] No notification while alarm actions are disabled
+### Requirement: [OBS-014] Producer-Side W3C Trace Context Injection on Emitted Pipeline Events
+#### Scenario: [OBS-014.01] Emitted event carries the active trace context
+#### Scenario: [OBS-014.02] Injected baggage is restricted to the allow-list
+#### Scenario: [OBS-014.03] No active span — carrier absent, downstream falls back
+#### Scenario: [OBS-014.04] Re-injection preserves span parentage across hops
+#### Scenario: [OBS-014.05] Full pipeline push shares one root trace
+### Requirement: [OBS-015] Pipeline-Internal Artifact Invocations Linked to Originating Bundle Trace
+#### Scenario: [OBS-015.01] Skip invocation links to the originating bundle trace
+#### Scenario: [OBS-015.02] Originating context unavailable — skip proceeds unlinked
+#### Scenario: [OBS-015.03] Linking does not contaminate the failure series
+### Requirement: [OBS-016] AWS SDK Calls Instrumented as Trace Subsegments
+#### Scenario: [OBS-016.01] AWS SDK call emits a child subsegment under the handler span
+#### Scenario: [OBS-016.02] Faulting AWS call marks the subsegment with error/fault status
+#### Scenario: [OBS-016.03] Instrumentation installed once per process, idempotent
+#### Scenario: [OBS-016.04] No recording span active — no error, no orphan subsegment
+### Requirement: [OSCAL-001] OSCAL SDK-based extraction with content-derived schema version
+#### Scenario: [OSCAL-001.01] OSCAL bundle parses successfully with content-derived schema version
+#### Scenario: [OSCAL-001.02] SDK parse failure is permanent validation failure
+#### Scenario: [OSCAL-001.03] OSCAL layer with no readable embedded version is rejected
+#### Scenario: [OSCAL-001.04] Unsupported (non-1.x) embedded version is rejected
+#### Scenario: [OSCAL-001.05] Bundle with no OSCAL layers is not subject to OSCAL schema-version handling
+#### Scenario: [OSCAL-001.06] Per-layer in-band timestamps are extracted alongside the schema version
+#### Scenario: [OSCAL-001.07] OSCAL model comes from the document root key
+#### Scenario: [OSCAL-001.08] OSCAL layer declared larger than the size limit is rejected
+#### Scenario: [OSCAL-001.09] OSCAL layer whose bytes exceed the size limit is rejected
+#### Scenario: [OSCAL-001.10] OSCAL layer at the size limit is parsed
+#### Scenario: [OSCAL-001.11] A deployment sets the OSCAL layer size limit
+#### Scenario: [OSCAL-001.12] OSCAL layer with a leading byte-order mark is parsed
+### Requirement: [OSCAL-002] OSCAL-aligned media type taxonomy
+#### Scenario: [OSCAL-002.01] Media type drives OSCAL pipeline branching
+#### Scenario: [OSCAL-002.02] Non-OSCAL media type bypasses OSCAL handling
+#### Scenario: [OSCAL-002.03] Per-model OSCAL media type is rejected
+#### Scenario: [OSCAL-002.04] OSCAL XML or YAML media type is rejected
+#### Scenario: [OSCAL-002.05] Media-type match ignores case and parameters
+#### Scenario: [OSCAL-002.06] The CLI emits the one OSCAL media type for every GA model
+#### Scenario: [OSCAL-002.07] The CLI recognizes OSCAL JSON with a byte-order mark or a leading `$schema` key
+#### Scenario: [OSCAL-002.08] The rejection error shows the declared media type only in escaped, bounded form
+### Requirement: [OSCAL-003] OSCAL metadata population
+#### Scenario: [OSCAL-003.01] Successful extraction populates Metadata_Index
+#### Scenario: [OSCAL-003.03] In-band last-modified is carried forward for the temporal-consistency check
+#### Scenario: [OSCAL-003.04] Missing optional published does not fail population
+### Requirement: [OSCAL-005] Permanent validation failure on OSCAL extraction failure
+#### Scenario: [OSCAL-005.01] Per-layer OSCAL extraction failure emits validation-failed event
+#### Scenario: [OSCAL-005.02] OSCAL extraction failure is never silently degraded
+### Requirement: [OSCAL-006] OSCAL UUID references in Config_Blob
+#### Scenario: [OSCAL-006.01] Config_Blob carries OSCAL UUIDs
+### Requirement: [OSCAL-007] OSCAL encoding of the universal artifact reference
+#### Scenario: [OSCAL-007.01] Reference body is encoded as an OSCAL back-matter resource
+#### Scenario: [OSCAL-007.02] OSCAL root uuid is recorded as provenance when present
+#### Scenario: [OSCAL-007.03] Non-OSCAL bundle's reference identity falls back to the deterministic uuid
+### Requirement: [PLATFORM-001] AWS-Only Operation
+#### Scenario: [PLATFORM-001.01] Deployment provisioning rejects non-AWS targets
+#### Scenario: [PLATFORM-001.02] Core data planes resolve to AWS service endpoints
+#### Scenario: [PLATFORM-001.03] Producer outside AWS pushes through a federated AWS principal
+### Requirement: [PLATFORM-002] Uniform AWS Resource Naming Convention
+#### Scenario: [PLATFORM-002.01] Two deployments in one account are collision-free and distinguishable
+#### Scenario: [PLATFORM-002.02] The appName token is frozen, not regenerated per synth
+#### Scenario: [PLATFORM-002.03] Derived references compose from the single helper
+### Requirement: [PLATFORM-003] ECR as the OCI Registry
+#### Scenario: [PLATFORM-003.01] OCI registry operations target ECR
+#### Scenario: [PLATFORM-003.02] Deployment configuration rejects non-ECR registry endpoints
+### Requirement: [PLATFORM-004] AWS Signer for Signing Operations
+#### Scenario: [PLATFORM-004.01] Signing operations invoke AWS Signer
+#### Scenario: [PLATFORM-004.02] Self-managed PKI configuration is rejected
+### Requirement: [PLATFORM-005] S3 Object Lock Compliance Mode When WORM_Enabled
+#### Scenario: [PLATFORM-005.01] WORM bucket is provisioned with Compliance mode
+#### Scenario: [PLATFORM-005.02] Governance mode configuration is rejected
+#### Scenario: [PLATFORM-005.03] WORM_Enabled=false deployments do not configure Object Lock
+### Requirement: [PLATFORM-006] Maximum File Size 10 GB
+#### Scenario: [PLATFORM-006.01] Push of a file exceeding 10 GB is rejected with size error
+### Requirement: [PLATFORM-007] Data Residency in Designated Region
+#### Scenario: [PLATFORM-007.01] All evidence-bearing resources are regional in the designated region
+#### Scenario: [PLATFORM-007.02] Cross-region replication of evidence data is not configured
+### Requirement: [PIPELINE-001] ECR PUSH event triggers validation stage
+#### Scenario: [PIPELINE-001.01] Producer_Attestation_Referrer pointing at foreign-scope content is rejected before promotion
+#### Scenario: [PIPELINE-001.02] Producer_Attestation_Referrer PUSH on an artifact repository triggers validation
+#### Scenario: [PIPELINE-001.03] Content-only manifest without an attestation is an incomplete submission, never promoted
+#### Scenario: [PIPELINE-001.04] ECR PUSH on a non-artifact repository does not trigger the pipeline
+#### Scenario: [PIPELINE-001.05] A pipeline-stage push does not re-trigger validation
+#### Scenario: [PIPELINE-001.06] A failed PutImage does not trigger validation
+#### Scenario: [PIPELINE-001.07] A sibling deployment's pipeline push is not excluded by this deployment's rule
+### Requirement: [PIPELINE-002] Successful validation triggers signing stage
+#### Scenario: [PIPELINE-002.01] Validation success emits an artifact.validated event that triggers signing
+### Requirement: [PIPELINE-003] Successful signing triggers archive stage regardless of WORM_Enabled
+#### Scenario: [PIPELINE-003.01] Signing success emits an artifact.signed event that triggers the archive stage when WORM_Enabled is true
+#### Scenario: [PIPELINE-003.02] Signing success emits an artifact.signed event that triggers the archive stage when WORM_Enabled is false
+### Requirement: [PIPELINE-004] All pipeline events trigger metadata update stage
+#### Scenario: [PIPELINE-004.01] Each pipeline event invokes update-metadata
+### Requirement: [PIPELINE-005] Transient failures retry with exponential backoff and route to DLQ on exhaustion
+#### Scenario: [PIPELINE-005.01] Throttled DynamoDB update retries and eventually succeeds
+#### Scenario: [PIPELINE-005.02] Persistent transient failure exhausts retries and routes to DLQ
+### Requirement: [PIPELINE-006] Permanent validation failures route directly to DLQ without retry
+#### Scenario: [PIPELINE-006.01] permanent failures bypass retry, transient failures retry
+#### Scenario: [PIPELINE-006.02] Missing required manifest annotation routes directly to DLQ
+#### Scenario: [PIPELINE-006.03] Producer-influenced failing-criteria volume is bounded with a truncation marker
+#### Scenario: [PIPELINE-006.04] Byte-oversized failing-criteria payload collapses to a summary marker so the event still delivers
+#### Scenario: [PIPELINE-006.05] A dropped failure-event entry surfaces rather than being silently discarded
+### Requirement: [PIPELINE-007] Pipeline stages are idempotent under re-delivery
+#### Scenario: [PIPELINE-007.01] re-processing the same event has no duplicate side effects
+#### Scenario: [PIPELINE-007.02] Re-signing skips signature creation when a signature already exists
+#### Scenario: [PIPELINE-007.03] Re-tag of an already-processed digest is short-circuited
+#### Scenario: [PIPELINE-007.04] Re-push of a bundle parked in a non-terminal state re-drives the pipeline
+#### Scenario: [PIPELINE-007.05] A new attestation over an already-validated content subject is processed
+### Requirement: [PIPELINE-008] DLQ arrival logs details and alarms for manual intervention
+#### Scenario: [PIPELINE-008.01] DLQ enqueue triggers structured log and CloudWatch alarm
+### Requirement: [PIPELINE-009] Authenticated ECR push timestamp captured and temporal consistency enforced
+#### Scenario: [PIPELINE-009.01] temporal consistency classification
+#### Scenario: [PIPELINE-009.02] Future-dated OSCAL last-modified is rejected as permanently invalid
+#### Scenario: [PIPELINE-009.03] Bundle with no in-band timestamp skips the temporal-consistency check
+### Requirement: [PIPELINE-010] Authenticated push principal captured from EventBridge userIdentity
+#### Scenario: [PIPELINE-010.01] authenticated principal capture across identity shapes
+#### Scenario: [PIPELINE-010.02] Producer-supplied identity is never substituted for authenticated principal
+#### Scenario: [PIPELINE-010.03] Off-AWS producer's federated principal is captured as the push identity
+### Requirement: [PIPELINE-011] Canonical Tag Minting Stage
+#### Scenario: [PIPELINE-011.01] Tag minted after archive completes
+#### Scenario: [PIPELINE-011.02] Mint reads only validated coordinates
+#### Scenario: [PIPELINE-011.03] Mint is deterministic and idempotent on the digest
+#### Scenario: [PIPELINE-011.04] Mint failure leaves an archived, untagged, digest-addressable artifact
+### Requirement: [PIPELINE-012] Pipeline signs and archives both the content manifest and the Producer_Attestation_Referrer
+#### Scenario: [PIPELINE-012.01] Both content and attestation are signed and archived
+#### Scenario: [PIPELINE-012.02] Re-push of the signed Producer_Attestation_Referrer does not re-trigger validation
+### Requirement: [PIPELINE-015] Artifact reference generation for every validated bundle
+#### Scenario: [PIPELINE-015.01] Generated reference has rlinks to both ECR and S3
+#### Scenario: [PIPELINE-015.02] S3 rlink is generated even when WORM_Enabled is false
+#### Scenario: [PIPELINE-015.03] Reference is generated for a non-OSCAL bundle
+#### Scenario: [PIPELINE-015.04] Generated reference is persisted as an OCI Referrer, not only on the event
+### Requirement: [PIPELINE-013] Attestation claim org, tenant, and project must match ECR repository path segments
+#### Scenario: [PIPELINE-013.01] Any of org, tenant, or project mismatch fails the cross-check
+#### Scenario: [PIPELINE-013.02] Matching org, tenant, and project passes the cross-check
+#### Scenario: [PIPELINE-013.03] Matched coordinates are verified against the WORM key's identity coordinates
+### Requirement: [PCLAIM-001] Control-coverage projection — list all bundles for a control across projects within a tenant
+#### Scenario: [PCLAIM-001.01] Auditor lists every bundle tagged with control ac-2 against a given catalog/profile
+#### Scenario: [PCLAIM-001.02] Multi-control bundle fans out one row per control
+#### Scenario: [PCLAIM-001.03] Bundle with no controls writes zero rows
+#### Scenario: [PCLAIM-001.04] Every attribute on a written row has a defined source
+#### Scenario: [PCLAIM-001.05] Control-scoped query against another tenant's partition returns no rows
+### Requirement: [RETAIN-001] S3 lifecycle tiering
+#### Scenario: [RETAIN-001.01] Lifecycle schedule transitions archived objects
+#### Scenario: [RETAIN-001.04] Tier transitions do not break Object Lock retention
+### Requirement: [RETAIN-002] Metadata_Index records retained for the full retention period
+#### Scenario: [RETAIN-002.01] Metadata record survives ECR cleanup
+#### Scenario: [RETAIN-002.02] Metadata record persists until its bundle is pruned
+### Requirement: [RETAIN-003] Single retention clock for every archived bundle
+#### Scenario: [RETAIN-003.01] Retain_Until derives from the archive timestamp and the configured period
+#### Scenario: [RETAIN-003.02] Object Lock retention equals Retain_Until under WORM_Enabled
+#### Scenario: [RETAIN-003.03] Archive on 29 February computes a valid Retain_Until
+### Requirement: [RETAIN-007] Retention settings and bounds
+#### Scenario: [RETAIN-007.01] Out-of-bounds retention period is rejected at synthesis
+#### Scenario: [RETAIN-007.02] Out-of-bounds unarchived-manifest window is rejected at synthesis
+#### Scenario: [RETAIN-007.04] cairn prune refuses invalid runtime settings
+#### Scenario: [RETAIN-007.03] Archive stage refuses an invalid runtime retention period
+### Requirement: [RETAIN-004] Expired-bundle Prune_Candidate
+#### Scenario: [RETAIN-004.01] Bundle past Retain_Until with no legal hold is an expired-bundle candidate
+#### Scenario: [RETAIN-004.02] Legal hold vetoes eligibility
+#### Scenario: [RETAIN-004.03] Bundle under retention is not a candidate
+#### Scenario: [RETAIN-004.04] Empty prefix is never vacuously expired
+### Requirement: [RETAIN-012] Authoritative retention inputs
+#### Scenario: [RETAIN-012.01] Forged ECR receipt cannot redirect eligibility
+#### Scenario: [RETAIN-012.02] Disagreement between ECR and S3 receipts refuses the item
+#### Scenario: [RETAIN-012.03] Index record alone cannot make a bundle eligible
+### Requirement: [RETAIN-009] Retain_Until for a receipt that does not record it
+#### Scenario: [RETAIN-009.01] Object Lock date stands in for a missing receipt value
+#### Scenario: [RETAIN-009.02] Archive timestamp stands in when Object Lock is off
+### Requirement: [RETAIN-008] Unarchived-manifest Prune_Candidate
+#### Scenario: [RETAIN-008.01] Aged manifest with no referrer, no record, and no archive is a candidate
+#### Scenario: [RETAIN-008.02] Bundle in or failed in the pipeline is retained
+#### Scenario: [RETAIN-008.03] Referrer whose subject is gone is a candidate
+#### Scenario: [RETAIN-008.07] Referrer of an absent but archived subject is retained
+#### Scenario: [RETAIN-008.08] A referrer named by any bundle's index record is retained
+#### Scenario: [RETAIN-008.04] Manifest inside the window is retained
+#### Scenario: [RETAIN-008.05] A transient error is not proof of absence
+#### Scenario: [RETAIN-008.06] A forged subject cannot bypass the archive check
+### Requirement: [RETAIN-005] Operator-initiated prune
+#### Scenario: [RETAIN-005.01] Report-only invocation deletes nothing
+#### Scenario: [RETAIN-005.02] Only named candidates are deleted
+#### Scenario: [RETAIN-005.03] Eligibility is re-checked at deletion time
+#### Scenario: [RETAIN-005.04] Wildcard selection is rejected
+### Requirement: [RETAIN-010] Ordered bundle deletion
+#### Scenario: [RETAIN-010.01] Bundle deletion follows the fixed order
+#### Scenario: [RETAIN-010.02] Failed step halts the item and the next run resumes it
+#### Scenario: [RETAIN-010.03] ECR copy is kept while any S3 version is retained
+#### Scenario: [RETAIN-010.04] Index remnant of an interrupted prune is removed
+#### Scenario: [RETAIN-010.05] A referrer of the pruned bundle that holds its own evidence is refused
+### Requirement: [RETAIN-011] Prune audit record
+#### Scenario: [RETAIN-011.01] Every named item is audited in the stack-owned log group
+#### Scenario: [RETAIN-011.02] Audit write failure stops deletion
+### Requirement: [RETAIN-006] No automatic deletion of artifacts
+#### Scenario: [RETAIN-006.01] Synthesized stack carries no expiry rule
+#### Scenario: [RETAIN-006.02] Expired bundle remains until an operator prunes it
+#### Scenario: [RETAIN-006.03] Referrers of a bundle are retained regardless of age
+### Requirement: [RETAIN-013] Alarm on deletion and retention-configuration changes
+#### Scenario: [RETAIN-013.01] Image deletion raises an alarm
+#### Scenario: [RETAIN-013.02] Lifecycle or repository-policy change raises an alarm
+#### Scenario: [RETAIN-013.03] Trail change raises an alarm
+### Requirement: [SLO-001] End-to-End Processing_Pipeline Duration
+#### Scenario: [SLO-001.01] 100 MB bundle reaches metadata within 10 minutes
+#### Scenario: [SLO-001.02] End-to-end duration budget exceeded
+### Requirement: [SLO-002] Bundle and Repository Capacity per AWS Account
+#### Scenario: [SLO-002.01] Account at scale capacity
+### Requirement: [SLO-003] Project and Per-Project Bundle Capacity
+#### Scenario: [SLO-003.01] Hundred projects per tenant with a million bundles each
+### Requirement: [SLO-004] S3 WORM Archive Storage Capacity
+#### Scenario: [SLO-004.01] One petabyte archive
+### Requirement: [SLO-005] OCI 1.1 Referrers API Conformance
+#### Scenario: [SLO-005.01] Referrer attachment uses OCI 1.1 API
+#### Scenario: [SLO-005.02] Docker-specific incompatibility rejected
+### Requirement: [SLO-006] S3 WORM Archive Durability
+#### Scenario: [SLO-006.01] WORM_Enabled archive configured for 11 nines
+### Requirement: [SLO-007] Regional Disruption Recovery via Dead Letter Queue
+#### Scenario: [SLO-007.01] DLQ drain begins within four hours of restoration
+### Requirement: [SIGN-001] Pipeline Signing via Notation and AWS Signer
+#### Scenario: [SIGN-001.01] Validated bundle is signed by the pipeline profile
+#### Scenario: [SIGN-001.02] Content and attestation signatures are produced independently
+#### Scenario: [SIGN-001.03] A new attestation over existing content is signed without re-signing content
+### Requirement: [SIGN-002] Signature Stored as OCI Referrer
+#### Scenario: [SIGN-002.01] Signature attached via Referrers API
+### Requirement: [SIGN-003] Multiple Signatures per Bundle
+#### Scenario: [SIGN-003.01] Pipeline and reviewer signatures coexist on the same bundle
+#### Scenario: [SIGN-003.02] Reviewer sign-off created with stock Notation tooling
+#### Scenario: [SIGN-003.03] Each coexisting signature verifies independently
+### Requirement: [SIGN-004] Strict Notation Trust Policy
+#### Scenario: [SIGN-004.01] Signature from unauthorized profile is rejected under strict verification
+### Requirement: [SIGN-005] Signature Status Reporting on Retrieval
+#### Scenario: [SIGN-005.01] All signatures valid yields signed
+#### Scenario: [SIGN-005.02] No signatures present yields unsigned
+#### Scenario: [SIGN-005.03] Mixed valid and revoked signatures yield partial
+#### Scenario: [SIGN-005.04] All present signatures revoked yields revoked
+#### Scenario: [SIGN-005.05] Revoking one profile does not flip status of other profiles
+### Requirement: [SIGN-006] CloudTrail Logging of Signing and Verification
+#### Scenario: [SIGN-006.01] Signing and verification calls produce CloudTrail records
+### Requirement: [SIGN-007] Signing Key Custody in KMS HSM
+#### Scenario: [SIGN-007.01] Signing operations execute inside KMS HSM
+### Requirement: [SIGN-008] Signing Failure Handling
+#### Scenario: [SIGN-008.01] Exhausted signing retries leave the bundle unsigned but preserved
+### Requirement: [SIGN-009] TimestampProvider Strategy
+#### Scenario: [SIGN-009.01] system-clock strategy stamps via AWS Signer signingTime
+#### Scenario: [SIGN-009.04] Strategy switch requires no code change or redeployment
+#### Scenario: [SIGN-009.05] rfc3161 selection is rejected as unsupported
+### Requirement: [TOOLS-001] Toolchain Pinned and Bootstrapped via mise
+#### Scenario: [TOOLS-001.01] Fresh checkout reaches a working toolchain via mise install
+#### Scenario: [TOOLS-001.02] mise.toml is authoritative over redundant pin files
+#### Scenario: [TOOLS-001.03] New tools are added to mise.toml rather than per-machine installs
+### Requirement: [TOOLS-002] Python Workspace Managed by uv
+#### Scenario: [TOOLS-002.01] uv sync installs all workspace members editable
+#### Scenario: [TOOLS-002.02] Cross-workspace dependencies resolve to workspace members
+#### Scenario: [TOOLS-002.03] Root package is not a distributable
+### Requirement: [TOOLS-003] Hatchling as PEP 517 Build Backend for Distributable Subpackages
+#### Scenario: [TOOLS-003.01] Each distributable subpackage declares hatchling as build-system
+#### Scenario: [TOOLS-003.02] Project-manager responsibilities stay with uv
+### Requirement: [TOOLS-004] Ruff as Python Linter and Formatter
+#### Scenario: [TOOLS-004.01] ruff check is the canonical lint invocation
+#### Scenario: [TOOLS-004.02] ruff format is the canonical format invocation
+#### Scenario: [TOOLS-004.03] flake8-bandit security rules run on production code but assert is allowed in tests
+### Requirement: [TOOLS-005] Pre-Commit Hooks for Fast Inner-Loop Verification
+#### Scenario: [TOOLS-005.01] git commit invokes ruff and openspec validate
+#### Scenario: [TOOLS-005.02] pytest is NOT in pre-commit
+### Requirement: [TOOLS-006] Single Pre-Merge Verification Command
+#### Scenario: [TOOLS-006.01] mise run check exercises every fast pre-merge gate
+#### Scenario: [TOOLS-006.02] A single subtask failure fails the aggregate
+#### Scenario: [TOOLS-006.03] cdk-install is a transitive dependency of CDK subtasks
+### Requirement: [TOOLS-007] CDK Synthesis Available as Standalone Task, Not in Check
+#### Scenario: [TOOLS-007.01] mise run cdk-synth synthesizes the CDK app
+#### Scenario: [TOOLS-007.02] cdk-synth is NOT executed by mise run check
+#### Scenario: [TOOLS-007.03] cdk-synth has no sources/outputs caching
+### Requirement: [TOOLS-008] Tests Safe Under Parallel Execution
+#### Scenario: [TOOLS-008.01] pytest runs in parallel by default via addopts
+#### Scenario: [TOOLS-008.02] A parallel-only failure is a test bug
+#### Scenario: [TOOLS-008.03] Per-invocation ambient state uses ContextVar, never module globals
+#### Scenario: [TOOLS-008.04] Read-only import-time configuration is permitted as a module global
+#### Scenario: [TOOLS-008.05] Interactive debugging opts out via -n 0
+#### Scenario: [TOOLS-008.06] Per-test ambient-state reset for tests that exercise ContextVar storage directly
+#### Scenario: [TOOLS-008.07] Concurrent-prone bash build scripts are gated against races
+### Requirement: [TOOLS-009] Contributor Guide Separated from User-Facing README
+#### Scenario: [TOOLS-009.01] Contributor workflow lives in DEVELOPING.md
+#### Scenario: [TOOLS-009.02] README is the user-facing overview
+#### Scenario: [TOOLS-009.03] The two docs cross-link without duplicating content
+### Requirement: [TOOLS-010] Integration Coverage for Content-Addressed Dedup and Behavioral Drift
+#### Scenario: [TOOLS-010.01] Identical content pushed twice yields exactly one bundle
+#### Scenario: [TOOLS-010.02] Idempotent index rows under re-push
+#### Scenario: [TOOLS-010.03] Trivially-distinct content is not over-collapsed
+#### Scenario: [TOOLS-010.04] Observable outputs are pinned against drift
+#### Scenario: [TOOLS-010.05] Dedup gate excluded from the fast pre-merge check
+### Requirement: [TOOLS-011] Integration Suite Reuses Pre-Provisioned ECR Repositories
+#### Scenario: [TOOLS-011.01] Suite pushes into the pre-provisioned repository
+#### Scenario: [TOOLS-011.02] Missing pre-provisioned repository skips, not creates
+#### Scenario: [TOOLS-011.03] Teardown leaves the shared repository intact
+### Requirement: [TOOLS-012] Static Application Security Testing Gate
+#### Scenario: [TOOLS-012.01] semgrep runs as part of the pre-merge gate
+#### Scenario: [TOOLS-012.02] A Semgrep finding fails the aggregate gate
+#### Scenario: [TOOLS-012.03] Semgrep is pinned via mise, not installed per-machine
+#### Scenario: [TOOLS-012.04] Semgrep scans reproducibly from committed rule content
+### Requirement: [TOOLS-013] Stable Identifiers for Requirements and Scenarios
+#### Scenario: [TOOLS-013.01] Every requirement and scenario carries an identifier
+#### Scenario: [TOOLS-013.02] Identifiers are unique
+#### Scenario: [TOOLS-013.03] Identifiers are immutable and never reused
+#### Scenario: [TOOLS-013.04] Retitling preserves the identifier
+#### Scenario: [TOOLS-013.05] Relocation is recorded and resolves through the ledger
+#### Scenario: [TOOLS-013.06] Cross-references must resolve
+#### Scenario: [TOOLS-013.07] Correctness properties are referenced by scenario identifier
+#### Scenario: [TOOLS-013.08] Scenario sub-sequences are zero-padded to two digits
+### Requirement: [TOOLS-014] Single Dependency Update Command
+#### Scenario: [TOOLS-014.01] One invocation refreshes both lockfiles
+#### Scenario: [TOOLS-014.02] Exact pins do not move
+### Requirement: [TOOLS-015] Direct Dependencies Stay Within Their Major Version
+#### Scenario: [TOOLS-015.01] A newer major version is not adopted
+#### Scenario: [TOOLS-015.02] A range without a major-version bound fails the update
+#### Scenario: [TOOLS-015.03] A 0.x minor release is not a major change
+#### Scenario: [TOOLS-015.04] A transitive major change is reported, not blocked
+#### Scenario: [TOOLS-015.05] A form the range check cannot interpret fails the update
+#### Scenario: [TOOLS-015.06] A manifest that changes during the run fails the update
+#### Scenario: [TOOLS-015.07] A workspace member with another build backend fails the update
+### Requirement: [TOOLS-016] Dependency Update Is All-or-Nothing
+#### Scenario: [TOOLS-016.01] A failure in the second ecosystem restores the first
+#### Scenario: [TOOLS-016.02] An unresolvable dependency is named
+#### Scenario: [TOOLS-016.03] Uncommitted lockfile changes stop the run before any change
+#### Scenario: [TOOLS-016.04] Termination signals restore the lockfiles
+#### Scenario: [TOOLS-016.05] A failed restore of one file does not skip the other
+#### Scenario: [TOOLS-016.06] A second concurrent run stops
+### Requirement: [TOOLS-017] Dependency Update Reports Changes and Runs the Gate
+#### Scenario: [TOOLS-017.01] The change report precedes the gate
+#### Scenario: [TOOLS-017.02] A gate failure keeps the update for investigation
+#### Scenario: [TOOLS-017.03] A source or hash change at an equal version is reported
+#### Scenario: [TOOLS-017.04] The report is also written to a local file
+#### Scenario: [TOOLS-017.05] A report print failure does not hide the gate result
+### Requirement: [TOOLS-018] Lambda Bundles Install the Locked Versions
+#### Scenario: [TOOLS-018.01] Bundle versions equal locked versions
+#### Scenario: [TOOLS-018.02] A stale lockfile stops the build
+#### Scenario: [TOOLS-018.03] A hash mismatch stops the build
+### Requirement: [TOOLS-019] Release Cooldown for Dependency Updates
+#### Scenario: [TOOLS-019.01] A release inside the cooldown is not selected
+#### Scenario: [TOOLS-019.02] A lock made under the cooldown passes the locked commands
+#### Scenario: [TOOLS-019.03] A package exemption selects a newer version
+#### Scenario: [TOOLS-019.04] A missing or malformed cooldown fails the update
+### Requirement: [TOOLS-020] Dependency Resolution Runs No Package Code
+#### Scenario: [TOOLS-020.01] A package that needs a source build fails the update
+#### Scenario: [TOOLS-020.02] Credentials in the environment do not reach child processes
+#### Scenario: [TOOLS-020.03] A repository index setting fails the update
+### Requirement: [TOOLS-021] Lockfiles Are Audited for Source and Integrity
+#### Scenario: [TOOLS-021.01] The committed lockfiles pass the audit
+#### Scenario: [TOOLS-021.02] A foreign source fails the gate
+#### Scenario: [TOOLS-021.03] A failed audit after an update restores the lockfiles
+### Requirement: [TOOLS-022] Lambda Bundle Build Is Isolated From Ambient Configuration
+#### Scenario: [TOOLS-022.01] UV variables do not change the build
+#### Scenario: [TOOLS-022.02] The build backend is verified by hash
+#### Scenario: [TOOLS-022.03] Each bundle records its lock digest
+### Requirement: [TOOLS-023] CI Builds and Deploys Use Committed Content
+#### Scenario: [TOOLS-023.01] A dirty tree stops a CI build
+#### Scenario: [TOOLS-023.02] Changed lockfiles stop a CI deploy
+#### Scenario: [TOOLS-023.03] A developer machine is not blocked
+### Requirement: [TOOLS-024] CDK Dependencies Install Without Lifecycle Scripts
+#### Scenario: [TOOLS-024.01] Installing runs no lifecycle script
+### Requirement: [WORM-001] Archive workflow and conditional Object Lock application
+#### Scenario: [WORM-001.01] Successful signed bundle archived with versioning regardless of WORM_Enabled
+#### Scenario: [WORM-001.02] Object Lock headers applied when WORM_Enabled is true
+#### Scenario: [WORM-001.03] No Object Lock applied when WORM_Enabled is false
+### Requirement: [WORM-002] Canonical S3 archive key structure
+#### Scenario: [WORM-002.01] Uniform key prefix construction
+#### Scenario: [WORM-002.02] All three identity segments are mandatory
+#### Scenario: [WORM-002.04] Predicted S3 URI matches the archived key shape
+#### Scenario: [WORM-002.05] S3 WORM key structure construction (for any valid inputs)
+### Requirement: [WORM-003] SHA-256 digest verification on archive
+#### Scenario: [WORM-003.01] Every blob digest verified before write
+#### Scenario: [WORM-003.02] Digest verification correctness (for any blob and expected digest)
+### Requirement: [WORM-004] Archive abort on digest mismatch
+#### Scenario: [WORM-004.01] Mismatch aborts archive and emits failure event
+### Requirement: [WORM-005] WORM_Receipt generation and OCI Referrer attachment
+#### Scenario: [WORM-005.01] WORM_Receipt attached as OCI Referrer
+#### Scenario: [WORM-005.02] Receipt annotation carries Retain_Until in both modes
+### Requirement: [WORM-006] Artifact reference OCI Referrer attachment
+#### Scenario: [WORM-006.01] Artifact reference attached as OCI Referrer on successful archive
+#### Scenario: [WORM-006.02] Resource referrer identity derives from the deterministic digest-uuid
+#### Scenario: [WORM-006.03] Resource referrer body is byte-identical to the event reference
+#### Scenario: [WORM-006.04] Resource referrer is discriminated pipeline-internal and does not self-trigger
+#### Scenario: [WORM-006.05] Re-archive does not mint a duplicate resource referrer
+#### Scenario: [WORM-006.06] Bundle archived with no bucket configured gets no resource referrer
+### Requirement: [WORM-007] Self-contained independently-retrievable archive
+#### Scenario: [WORM-007.01] Archive reconstructable without ECR
+### Requirement: [WORM-008] Deletion prohibition during retention
+#### Scenario: [WORM-008.01] Delete denied under WORM_Enabled before retention expiry
+#### Scenario: [WORM-008.02] Admin delete permitted only in non-production WORM-disabled deployments
+### Requirement: [WORM-009] Lifecycle tiering with configurable transition ages
+#### Scenario: [WORM-009.01] Lifecycle transition does not affect Object Lock retention under WORM_Enabled
+### Requirement: [WORM-010] WORM_Enabled provisioning irreversibility
+#### Scenario: [WORM-010.01] WORM_Enabled set at provisioning and locked
+#### Scenario: [WORM-010.02] Provisioning WORM_Enabled true requires explicit confirmation
+#### Scenario: [WORM-010.03] WORM_Enabled false rejected for production
+#### Scenario: [WORM-010.04] Flipping WORM_Enabled requires a new deployment

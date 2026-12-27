@@ -1,0 +1,304 @@
+# OscalPythonBindings 1f793ad
+### Requirement: PYB-001 The pin of the record names the archive that the build uses
+#### Scenario: PYB-001.01 The record and the build agree
+#### Scenario: PYB-001.02 The record and the build differ
+#### Scenario: PYB-001.03 The archive file differs from the pin
+#### Scenario: PYB-001.04 The record URL differs from the build
+### Requirement: PYB-002 The pre-commit hook rejects an archive that differs from the pin
+#### Scenario: PYB-002.01 The archive differs from the pin
+#### Scenario: PYB-002.02 The archive matches the pin
+#### Scenario: PYB-002.03 The variable is not set
+### Requirement: PYB-003 The corpus result counts the expected failures of the run
+#### Scenario: PYB-003.01 Counts agree
+#### Scenario: PYB-003.02 Counts differ
+### Requirement: PYB-004 The README shows the one badge of the sticker
+#### Scenario: PYB-004.01 The sticker is the first badge
+#### Scenario: PYB-004.02 No second pin file
+### Requirement: PYB-005 The repository writes the pinned archive to the path of the hook
+#### Scenario: PYB-005.01 A clone with no archive file
+#### Scenario: PYB-005.02 The download differs from the pin
+#### Scenario: PYB-005.03 Git ignores the default path
+### Requirement: CFF-001 A constraint failure entry of a parse error holds the id of its manifest entry
+#### Scenario: CFF-001.01 A property name that the manifest rejects
+#### Scenario: CFF-001.02 The message names the id
+#### Scenario: CFF-001.03 A YAML input
+#### Scenario: CFF-001.04 A schema failure has no id
+### Requirement: CFF-002 The message of a parse error for constraint failures gives the number of entries
+#### Scenario: CFF-002.01 The count in the message
+### Requirement: CFF-003 A constraint failure entry keeps the value of its node as its input
+#### Scenario: CFF-003.01 A scalar node
+#### Scenario: CFF-003.02 An object node
+### Requirement: CFF-004 The entries of a parse error for constraint failures are in a fixed order
+#### Scenario: CFF-004.01 Two controls with failures
+#### Scenario: CFF-004.02 Two entries for one location
+### Requirement: CFF-005 A failure of element validation holds the id of its manifest entry
+#### Scenario: CFF-005.01 A hash with the wrong length
+#### Scenario: CFF-005.02 A failure of the schema
+#### Scenario: CFF-005.03 A failure in an item of a list
+#### Scenario: CFF-005.04 An index entry is not applied
+### Requirement: CFF-006 An error of a builder holds one entry for each constraint failure
+#### Scenario: CFF-006.01 A hash with the wrong length
+#### Scenario: CFF-006.02 A resource with two rlinks that have the same target
+### Requirement: CMD-001 The package holds the constraint manifest of the pinned spec artifact
+#### Scenario: CMD-001.01 The data equals the pinned file
+#### Scenario: CMD-001.02 A wheel with no spec artifact
+#### Scenario: CMD-001.03 The release of the data is the release of the package
+### Requirement: CMD-002 Generation writes the shipped manifest
+#### Scenario: CMD-002.01 A generation after the pin moves
+#### Scenario: CMD-002.02 A failed step
+### Requirement: CMD-003 A manifest with a query form that the evaluator cannot run is not loaded
+#### Scenario: CMD-003.01 Each query of the shipped manifest compiles
+#### Scenario: CMD-003.02 An unsupported query
+### Requirement: DTC-001 Each string pattern of the schema constrains its field
+#### Scenario: DTC-001.01 An empty document identifier is rejected
+#### Scenario: DTC-001.02 A malformed UUID is rejected
+#### Scenario: DTC-001.03 Both patterns of an allOf apply
+### Requirement: DTC-002 A pattern matches as ECMA-262 matches it
+#### Scenario: DTC-002.01 A carriage return inside a string is rejected
+#### Scenario: DTC-002.02 A line separator inside a string is rejected
+#### Scenario: DTC-002.03 A carriage return inside a markup line is accepted
+#### Scenario: DTC-002.04 A Unicode letter matches a letter class
+### Requirement: DTC-003 The generation fails on a pattern that it cannot place
+#### Scenario: DTC-003.01 A pattern on a boolean stops the generation
+#### Scenario: DTC-003.02 A decimal is not checked against its pattern
+### Requirement: DTC-004 A datatype value is kept as the input gives it
+#### Scenario: DTC-004.01 A URI with no path keeps its form
+#### Scenario: DTC-004.02 A URI with a dot segment keeps its form
+#### Scenario: DTC-004.03 An email address keeps its case
+### Requirement: DTC-005 A date-time-with-timezone value matches its pattern
+#### Scenario: DTC-005.01 A year before 1900 is rejected
+#### Scenario: DTC-005.02 An offset outside the set of the pattern is rejected
+#### Scenario: DTC-005.03 A lowercase zone designator is rejected
+#### Scenario: DTC-005.04 A number is rejected
+#### Scenario: DTC-005.05 A datetime given by name is checked
+#### Scenario: DTC-005.06 A valid datetime is accepted
+### Requirement: DTC-006 A uri value is a URI
+#### Scenario: DTC-006.01 A fragment is accepted
+#### Scenario: DTC-006.02 A line break is rejected
+#### Scenario: DTC-006.03 A space is rejected
+#### Scenario: DTC-006.04 A one-letter scheme is rejected
+#### Scenario: DTC-006.05 Each scheme is accepted
+### Requirement: DTC-007 A uri-reference value is a URI reference
+#### Scenario: DTC-007.01 A relative reference is accepted
+#### Scenario: DTC-007.02 A space is rejected
+#### Scenario: DTC-007.03 A line break is rejected
+### Requirement: DTC-009 Each validation path applies the constraints
+#### Scenario: DTC-009.01 Element validation rejects a malformed UUID
+#### Scenario: DTC-009.02 Construction rejects a malformed UUID
+#### Scenario: DTC-009.03 A builder rejects an empty document identifier
+### Requirement: DTS-001 The root key selects one document type
+#### Scenario: DTS-001.01 A valid document parses to its type
+#### Scenario: DTS-001.02 A fault reports only errors of the selected type
+#### Scenario: DTS-001.03 The error location names the selected type
+#### Scenario: DTS-001.04 Two root keys select the first one
+### Requirement: DTS-002 An input with no root key reports one error
+#### Scenario: DTS-002.01 An object with no known root key
+#### Scenario: DTS-002.02 A root key in the form of an internal field name
+#### Scenario: DTS-002.03 A value that is not an object
+#### Scenario: DTS-002.04 The validity check returns false
+### Requirement: DTS-003 A document value is accepted as the document root
+#### Scenario: DTS-003.01 Construct the document union from a catalog document value
+#### Scenario: DTS-003.02 Round trip through serialization
+### Requirement: ERL-001 A documented limit caps the nesting depth of an element
+#### Scenario: ERL-001.01 An element within the depth limit gets a result
+#### Scenario: ERL-001.02 An element over the depth limit exceeds the limit
+### Requirement: ERL-002 The element depth limit is documented with an approximate value
+#### Scenario: ERL-002.01 The documentation names the operation, the measure, and the value
+### Requirement: ERL-003 The documentation gives the reasons that the value is approximate
+#### Scenario: ERL-003.01 The documentation gives each reason
+### Requirement: ERL-004 An element over the depth limit is a limit-exceeded error
+#### Scenario: ERL-004.01 The error identifies the limit
+#### Scenario: ERL-004.02 The error is not a parse error
+#### Scenario: ERL-004.03 An element within the limit raises no error
+### Requirement: ERL-005 An element that holds itself exceeds the depth limit
+#### Scenario: ERL-005.01 An element that holds itself
+### Requirement: ERT-001 The class of an error is its category
+#### Scenario: ERT-001.01 A document-type mismatch is also a parse error
+#### Scenario: ERT-001.02 A parse error of another kind is not a document-type mismatch
+#### Scenario: ERT-001.03 An unknown element type is not a parse error
+### Requirement: ERT-002 A file-path parse finds the category of a read failure from the read
+#### Scenario: ERT-002.01 A missing path is not-found
+#### Scenario: ERT-002.02 A path below a regular file is not-found
+#### Scenario: ERT-002.03 A path that the operating system cannot represent is not-found
+#### Scenario: ERT-002.04 A file without read permission is a read error
+#### Scenario: ERT-002.05 A loop of symbolic links is a read error
+#### Scenario: ERT-002.06 A directory that the caller cannot search is a read error
+### Requirement: ERT-003 Each documented limit has its own identifier
+#### Scenario: ERT-003.01 The two alias limits are told apart
+### Requirement: ERT-004 A parse error over a documented limit identifies the limit
+#### Scenario: ERT-004.01 A JSON input over the depth limit
+#### Scenario: ERT-004.02 A schema failure carries no limit
+#### Scenario: ERT-004.03 A document-type mismatch carries no limit
+#### Scenario: ERT-004.04 The two alias limits have different identifiers
+#### Scenario: ERT-004.05 A YAML number over the digit limit
+### Requirement: ERT-005 The class of a not-found, read, builder or limit error is its category
+#### Scenario: ERT-005.01 A read error is not a parse error or a not-found error
+#### Scenario: ERT-005.02 A builder error is a value error and not a parse error
+#### Scenario: ERT-005.03 A limit-exceeded error is not a parse error
+### Requirement: ERT-006 A parse error holds the version property in `version`
+#### Scenario: ERT-006.01 A document of another major version
+#### Scenario: ERT-006.02 A document-type mismatch
+#### Scenario: ERT-006.03 A YAML input
+#### Scenario: ERT-006.04 A schema fault and a duplicate key
+#### Scenario: ERT-006.05 A resolution error
+### Requirement: FLC-001 A parse error entry holds its location in `location`
+#### Scenario: FLC-001.01 A value that the schema rejects
+#### Scenario: FLC-001.02 An entry has no Pydantic location
+#### Scenario: FLC-001.03 A YAML input
+#### Scenario: FLC-001.04 An entry for a limit
+#### Scenario: FLC-001.05 A value that fails several members of a union
+#### Scenario: FLC-001.06 A key that needs an escape
+### Requirement: FLC-002 A failure of element validation holds its location in `location`
+#### Scenario: FLC-002.01 A value that the schema rejects
+#### Scenario: FLC-002.02 A value that is not an object
+#### Scenario: FLC-002.03 An item of a list element
+#### Scenario: FLC-002.04 A failure has no path
+### Requirement: JRL-001 A documented limit caps JSON nesting depth
+#### Scenario: JRL-001.01 A conformant document past the JSON depth limit is rejected
+#### Scenario: JRL-001.02 A conformant document at the JSON depth limit parses
+#### Scenario: JRL-001.03 Arrays and objects count the same
+### Requirement: JRL-002 The JSON depth limit applies to each JSON operation
+#### Scenario: JRL-002.01 The JSON file parse operation applies the JSON depth limit
+#### Scenario: JRL-002.02 The validity check returns false past the JSON depth limit
+#### Scenario: JRL-002.03 The validity check returns true at the JSON depth limit
+### Requirement: JRL-003 The YAML depth limit rejects deep YAML input first
+#### Scenario: JRL-003.01 Deep YAML input names the YAML depth limit
+### Requirement: JRL-004 A documented limit caps the digits of a JSON number
+#### Scenario: JRL-004.01 A conformant document past the digit limit is rejected
+#### Scenario: JRL-004.02 A number at the digit limit parses
+#### Scenario: JRL-004.03 A sign, a fraction, and an exponent do not count
+### Requirement: JRL-005 The digit limit applies to each JSON and YAML operation
+#### Scenario: JRL-005.01 The validity check returns false past the digit limit
+#### Scenario: JRL-005.02 The validity check returns true at the digit limit
+#### Scenario: JRL-005.03 A YAML number past the digit limit is rejected at its YAML location
+#### Scenario: JRL-005.04 Digits at a YAML string location are text
+### Requirement: JRL-006 A JSON limit rejection identifies the limit
+#### Scenario: JRL-006.01 The entry of a JSON limit rejection names the limit
+#### Scenario: JRL-006.02 The entry does not quote the input
+#### Scenario: JRL-006.03 A schema-invalid document over a limit gets one limit entry
+### Requirement: JRL-007 The binding publishes its JSON limits
+#### Scenario: JRL-007.01 The JSON limits are documented
+### Requirement: PEE-001 An entry keeps a scalar input and marks an omitted container input
+#### Scenario: PEE-001.01 A missing field
+#### Scenario: PEE-001.02 A scalar of the wrong type
+#### Scenario: PEE-001.03 An unknown key with an array value
+#### Scenario: PEE-001.04 An object with no known root key
+#### Scenario: PEE-001.05 The sentinel survives a copy
+### Requirement: PEE-002 A parse error holds no copy of the input document
+#### Scenario: PEE-002.01 No exception in the chain
+#### Scenario: PEE-002.02 The memory that a parse error holds
+### Requirement: PEE-003 The entry of a declared version of another major version
+#### Scenario: PEE-003.01 A valid catalog of another major version
+#### Scenario: PEE-003.02 A catalog with one more schema fault
+#### Scenario: PEE-003.03 A declared version that also fails the schema pattern
+### Requirement: PBR-001 The runner implements one benchmark commit
+#### Scenario: PBR-001.01 Clone at another commit
+#### Scenario: PBR-001.02 Changed tracked file
+#### Scenario: PBR-001.03 Clone at the named commit
+### Requirement: PBR-002 The runner uses only the listed bytes
+#### Scenario: PBR-002.01 File with another hash
+#### Scenario: PBR-002.02 Missing file
+### Requirement: PBR-003 The runner measures fourteen rows
+#### Scenario: PBR-003.01 Rows of a run
+### Requirement: PBR-004 Each row calls the public operations of the binding
+#### Scenario: PBR-004.01 Resolution in YAML
+### Requirement: PBR-005 Each row follows the measurement rules of the benchmark commit
+#### Scenario: PBR-005.01 Row in its own processes
+#### Scenario: PBR-005.02 Failed check
+### Requirement: PBR-006 A rejection counts only with a load of the same format
+#### Scenario: PBR-006.01 Failed load in YAML
+### Requirement: PBR-007 The constraint value of a load follows the pinned manifest
+#### Scenario: PBR-007.01 Pin of another release
+#### Scenario: PBR-007.02 Pin of the named release
+### Requirement: PBR-010 Each row declares the checks of the binding
+#### Scenario: PBR-010.01 Rejected JSON document
+#### Scenario: PBR-010.02 Profile resolution
+### Requirement: PBR-008 Each row declares how the binding works
+#### Scenario: PBR-008.01 Many faults
+### Requirement: PBR-009 The runner writes only a result file that conforms to the schema
+#### Scenario: PBR-009.01 Row with too few samples
+### Requirement: PSL-001 The operation takes a document, a base URI, a resolver, and a timestamp
+#### Scenario: PSL-001.01 A call by position
+#### Scenario: PSL-001.02 A call by name
+### Requirement: PSL-002 The document is a profile root or a profile wrapper
+#### Scenario: PSL-002.01 A generic parse result
+#### Scenario: PSL-002.02 A typed parse result
+#### Scenario: PSL-002.03 A catalog
+#### Scenario: PSL-002.04 A value that is not a document
+### Requirement: PSL-003 The timestamp is a string
+#### Scenario: PSL-003.01 A valid timestamp
+#### Scenario: PSL-003.02 A timestamp that is not a string
+#### Scenario: PSL-003.03 A timestamp with no timezone
+### Requirement: PSL-004 The result is a Catalog model value
+#### Scenario: PSL-004.01 The type of the result
+#### Scenario: PSL-004.02 The result serializes
+### Requirement: PSL-005 The operation changes no input
+#### Scenario: PSL-005.01 The profile is the same after the call
+#### Scenario: PSL-005.02 A change of the result
+### Requirement: PSL-006 Each failure raises one class
+#### Scenario: PSL-006.01 A circular import
+#### Scenario: PSL-006.02 A relative base URI
+#### Scenario: PSL-006.03 A missing target
+#### Scenario: PSL-006.04 A resolver that fails
+#### Scenario: PSL-006.05 An imported catalog of another major version that fails the schema
+### Requirement: RSL-001 A resolver is a callable that returns a pair
+#### Scenario: RSL-001.01 A caller uses a plain function
+#### Scenario: RSL-001.02 A named tuple result
+### Requirement: RSL-002 Each reference operation accepts a document root or a typed wrapper
+#### Scenario: RSL-002.01 A generic parse result
+#### Scenario: RSL-002.02 A typed parse result
+#### Scenario: RSL-002.03 A value that is not a document
+### Requirement: RSL-003 A target result is a document and base URI pair
+#### Scenario: RSL-003.01 A resolver target
+#### Scenario: RSL-003.02 A target from base64 without a base URI
+#### Scenario: RSL-003.03 A back-matter link target
+### Requirement: RSL-004 Resolver failures keep their error category
+#### Scenario: RSL-004.01 The resolver reports a missing target
+#### Scenario: RSL-004.02 The resolver reports a read failure
+#### Scenario: RSL-004.03 The resolver fails unexpectedly
+#### Scenario: RSL-004.04 The resolver returns a malformed result
+### Requirement: RCS-001 The operation takes a document, a base URI, a resolver, and a strict flag
+#### Scenario: RCS-001.01 A call by position
+#### Scenario: RCS-001.02 A call by name
+#### Scenario: RCS-001.03 A missing argument
+### Requirement: RCS-002 The document is a document root or a document wrapper of any type
+#### Scenario: RCS-002.01 A generic parse result
+#### Scenario: RCS-002.02 A typed parse result
+#### Scenario: RCS-002.03 A catalog
+#### Scenario: RCS-002.04 A value that is not a document
+### Requirement: RCS-003 The strict flag is a bool
+#### Scenario: RCS-003.01 An integer as the flag
+### Requirement: RCS-004 The result is a list of failures ordered by location
+#### Scenario: RCS-004.01 A failure of the leveraged system entry
+#### Scenario: RCS-004.02 No failure
+#### Scenario: RCS-004.03 Two failures
+### Requirement: RCS-005 A document link that does not resolve raises only in strict mode
+#### Scenario: RCS-005.01 A relative base URI
+#### Scenario: RCS-005.02 A missing target in strict mode
+#### Scenario: RCS-005.03 A target of another type in strict mode
+#### Scenario: RCS-005.04 A resolver that fails unexpectedly in strict mode
+#### Scenario: RCS-005.05 A resolver that fails unexpectedly, strict mode not set
+### Requirement: YRL-001 A documented budget caps alias expansion
+#### Scenario: YRL-001.01 Alias expansion past the budget is a parse error
+### Requirement: YRL-002 The budget limits nodes and characters separately
+#### Scenario: YRL-002.01 Alias expansion past the node limit is a parse error
+#### Scenario: YRL-002.02 Alias expansion past the character limit is a parse error
+### Requirement: YRL-003 Content that no alias repeats does not charge the budget
+#### Scenario: YRL-003.01 A large document without aliases does not charge the budget
+### Requirement: YRL-004 Expansion of any alias kind charges the budget
+#### Scenario: YRL-004.01 Scalar aliases charge the budget
+#### Scenario: YRL-004.02 Nested collection aliases charge the budget
+### Requirement: YRL-005 Bounded alias expansion parses
+#### Scenario: YRL-005.01 An ordinary document with aliases parses
+#### Scenario: YRL-005.02 An alias to a collection of about one hundred entries parses
+### Requirement: YRL-006 A documented limit caps nesting depth
+#### Scenario: YRL-006.01 Input past the depth limit is a parse error
+#### Scenario: YRL-006.02 Aliases that nest past the depth limit are a parse error
+#### Scenario: YRL-006.03 Input at the depth limit is not rejected for depth
+### Requirement: YRL-007 The binding publishes its limits
+#### Scenario: YRL-007.01 The limits are documented
+### Requirement: YRL-008 An undocumented limit does not reject input
+#### Scenario: YRL-008.01 Input below every documented limit is not rejected for a limit
+#### Scenario: YRL-008.02 Deep input is rejected by the documented limit
+### Requirement: YRL-009 A resource-limit rejection surfaces as the parse error
+#### Scenario: YRL-009.01 Resource-limit rejection uses the parse error

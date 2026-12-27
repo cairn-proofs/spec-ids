@@ -1,0 +1,49 @@
+# oscal-bindings-rust 0c1504e
+### Requirement: CRL-001 The surface check covers each public item with a record entry
+#### Scenario: CRL-001.01 Method of a type
+#### Scenario: CRL-001.02 Trait implementation of a type
+#### Scenario: CRL-001.03 New function without an entry
+### Requirement: CRL-002 Each entry names one public item, and each name is in one entry
+#### Scenario: CRL-002.01 Entry of a removed item
+#### Scenario: CRL-002.02 Name in two entries
+#### Scenario: CRL-002.03 Item without a path of the crate
+### Requirement: CRL-003 The public items of the crate are in the module oscal_bindings::v1
+#### Scenario: CRL-003.01 Function at the crate root
+#### Scenario: CRL-003.02 Modules need no entry
+### Requirement: CRL-004 Generated model types are in the module oscal_bindings::v1::model
+#### Scenario: CRL-004.01 Generated type and its field
+#### Scenario: CRL-004.02 Implementation for a type outside the module
+### Requirement: LHD-001 The header text and its two comment styles
+#### Scenario: LHD-001.01 Header text
+#### Scenario: LHD-001.02 Slash style
+### Requirement: LHD-002 Only tracked regular files count
+#### Scenario: LHD-002.01 Untracked file without a header
+#### Scenario: LHD-002.02 Tracked symbolic link
+### Requirement: LHD-003 Each tracked file has one class
+#### Scenario: LHD-003.01 Owned files
+#### Scenario: LHD-003.02 Files that carry no header
+#### Scenario: LHD-003.03 Excluded and third-party paths
+### Requirement: LHD-004 An owned file starts with its header
+#### Scenario: LHD-004.01 Header before a doc comment
+#### Scenario: LHD-004.02 Header after an interpreter line
+#### Scenario: LHD-004.03 No empty line after the header
+#### Scenario: LHD-004.04 Inner attribute before the header
+#### Scenario: LHD-004.05 Missing header
+#### Scenario: LHD-004.06 Changed header
+### Requirement: LHD-005 A third-party file holds no copyright line
+#### Scenario: LHD-005.01 Copyright line in a schema
+### Requirement: LHD-006 The result of the header check
+#### Scenario: LHD-006.01 Expected header in the output
+#### Scenario: LHD-006.02 Directory that is not a git checkout
+### Requirement: LHD-007 The fix mode inserts a missing header
+#### Scenario: LHD-007.01 Insert before a doc comment
+#### Scenario: LHD-007.02 Insert after an interpreter line
+#### Scenario: LHD-007.03 Empty owned file
+### Requirement: LHD-008 The fix mode changes no other file
+#### Scenario: LHD-008.01 Changed header is left alone
+#### Scenario: LHD-008.02 Second run
+#### Scenario: LHD-008.03 Files that are not owned
+### Requirement: LHD-009 The command line of the header check
+#### Scenario: LHD-009.01 Unknown flag
+### Requirement: LHD-010 CI runs the header check
+#### Scenario: LHD-010.01 Owned file without a header on a pull request
