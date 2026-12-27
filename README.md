@@ -1,6 +1,6 @@
 # spec-ids
 
-[![License](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
+[![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 Create and manage identifiers for requirements and scenarios in OpenSpec projects
 
@@ -13,4 +13,4 @@ Create and manage identifiers for requirements and scenarios in OpenSpec project
 
 ## License
 
-Apache License 2.0. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
+MIT License. See [LICENSE](LICENSE).

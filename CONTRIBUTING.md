@@ -12,4 +12,4 @@ needs a [verified signature](https://docs.github.com/en/authentication/managing-
 
 ## License
 
-Contributions are under the [Apache License 2.0](LICENSE), the license of this repository.
+Contributions are under the [MIT License](LICENSE), the license of this repository.
