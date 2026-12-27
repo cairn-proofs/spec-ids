@@ -1,0 +1,17 @@
+prefixes:
+  CHK:
+    capability: identifier-check
+    next: 14
+  CMD:
+    capability: identifier-commands
+    next: 10
+  IDG:
+    capability: identifier-grammar
+    next: 7
+  LDG:
+    capability: identifier-ledger
+    next: 5
+  PKG:
+    capability: package-distribution
+    next: 5
+retired: []
