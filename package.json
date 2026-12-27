@@ -23,13 +23,18 @@
     "prepare": "tsc -p tsconfig.build.json",
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "node --test 'test/**/*.test.ts'"
+    "test": "node --test 'test/**/*.test.ts'",
+    "lint": "biome lint --error-on-warnings",
+    "sast": "semgrep scan --metrics=off --disable-version-check --error --no-git-ignore --config .semgrep/rules.yml --config p/typescript --config p/nodejs --config p/security-audit src scripts test",
+    "vuln": "osv-scanner scan source -L package-lock.json",
+    "check": "npm run typecheck && npm run lint && npm test && npm run sast && npm run vuln"
   },
   "dependencies": {
     "github-slugger": "2.0.0",
     "yaml": "2.9.1"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.12",
     "@types/node": "22.20.8",
     "typescript": "7.0.2"
   }

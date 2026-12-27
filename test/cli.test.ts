@@ -156,7 +156,7 @@ test("prefix add writes the ledger atomically", () => {
   assert.equal(result.code, 0, result.stderr);
   assert.equal(result.stdout, "Added prefix RWD for capability widget-rules.\n");
   const text = fs.readFileSync(path.join(dir, "openspec/spec-ids.yaml"), "utf8");
-  assert.match(text, /RWD:\n    capability: widget-rules\n    next: 1/);
+  assert.match(text, /RWD:\n {4}capability: widget-rules\n {4}next: 1/);
   assert.deepEqual(
     fs.readdirSync(path.join(dir, "openspec")).filter((name) => name.includes(".tmp-")),
     [],
@@ -173,7 +173,7 @@ test("retire writes a retired entry", () => {
   assert.equal(result.stdout, "Retired WID-002.03.\n");
   assert.match(
     fs.readFileSync(path.join(dir, "openspec/spec-ids.yaml"), "utf8"),
-    /- id: WID-002\.03\n    reason: Merged/,
+    /- id: WID-002\.03\n {4}reason: Merged/,
   );
 });
 

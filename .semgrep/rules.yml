@@ -1,0 +1,31 @@
+# Project rules for `npm run sast`. They run offline, next to the Semgrep Registry packs that the script names.
+# This tool runs git as a child process and reads files of the repository it checks, so these rules forbid the ways to
+# turn that input into code or into a shell command.
+rules:
+  - id: spec-ids.no-code-from-string
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: "eval and the Function constructor run a string as code. Parse the data instead."
+    pattern-either:
+      - pattern: eval(...)
+      - pattern: new Function(...)
+      - pattern: Function(...)
+  - id: spec-ids.no-shell-process
+    languages: [typescript, javascript]
+    severity: ERROR
+    message: "exec, execSync and a shell option run a command through a shell. Use execFile or execFileSync with an argument array."
+    pattern-either:
+      - pattern: exec(...)
+      - pattern: execSync(...)
+      - pattern: '$F(..., {..., shell: ..., ...}, ...)'
+      - pattern: child_process.exec(...)
+      - pattern: child_process.execSync(...)
+  - id: spec-ids.no-dynamic-regexp
+    languages: [typescript, javascript]
+    severity: WARNING
+    message: "A RegExp built from a variable can run in exponential time. Use a literal pattern, or escape the input and bound its length."
+    paths:
+      exclude: ["test/"]
+    patterns:
+      - pattern: new RegExp($X, ...)
+      - pattern-not: new RegExp("...", ...)

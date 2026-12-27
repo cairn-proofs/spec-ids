@@ -132,7 +132,7 @@ test("LDG-004.01 edit of a ledger with comments, folded reasons and unknown fiel
   const { failures, ledger } = parse(edited);
   assert.deepEqual(failures, []);
   assert.equal(ledger!.retired.get("WID-5")!.reason, "Merged into WID-002");
-  assert.match(edited, /reason: >-\n      Merged into WID-002\n      after the review\./);
+  assert.match(edited, /reason: >-\n {6}Merged into WID-002\n {6}after the review\./);
 });
 
 test("LDG-004.01 addPrefix keeps the old lines", () => {

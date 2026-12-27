@@ -1,0 +1,8 @@
+[tools]
+# The runtime of the build and the tests. package.json states the range that the package supports.
+node = "26.13.0"
+"npm:@fission-ai/openspec" = "2.4.2"
+# Static analysis for security faults in src/, scripts/ and test/. Run: npm run sast
+"pipx:semgrep" = "1.166.0"
+# Scans package-lock.json for known advisories. Run: npm run vuln
+"aqua:google/osv-scanner" = "2.8.0"
