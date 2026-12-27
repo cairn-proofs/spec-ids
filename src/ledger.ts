@@ -60,11 +60,14 @@ export function parseLedger(text: string | undefined, failures: string[]): Ledge
     return undefined;
   }
   const ledger: Ledger = { prefixes: new Map(), retired: new Map() };
-  if (!data || typeof data.prefixes !== "object" || data.prefixes === null) {
+  const prefixes = data?.prefixes;
+  // YAML.parse gives a mapping the Object prototype. A sequence, set, omap or pairs value
+  // has another prototype and is not the prefixes map.
+  if (typeof prefixes !== "object" || prefixes === null || Object.getPrototypeOf(prefixes) !== Object.prototype) {
     failures.push(`[ledger] ${LEDGER} has no prefixes map.`);
     return ledger;
   }
-  for (const [prefix, entry] of Object.entries<any>(data.prefixes)) {
+  for (const [prefix, entry] of Object.entries<any>(prefixes)) {
     if (
       !PREFIX.test(prefix) ||
       typeof entry?.capability !== "string" ||

@@ -11,7 +11,7 @@
   placeholder `src/ids.ts` with a `.ts` extension, and add `dist/` and `node_modules/` to
   `.gitignore`. Verify that `npm run build` writes `dist/index.js` whose import ends in `.js`, and
   that `git status --short` lists no file below `dist/` or `node_modules/`.
-- [ ] 1.3 Add Node.js 22.20 or later to the requirements of `DEVELOPING.md`, and replace the line
+- [x] 1.3 Add Node.js 22.20 or later to the requirements of `DEVELOPING.md`, and replace the line
   "The repository has no build or test command yet" with the commands `npm ci`, `npm run build`,
   `npm run typecheck` and `npm test`. Verify that each command in the file runs as written.
 

@@ -70,6 +70,52 @@ function insertAt(text: string, offset: number, block: string): string {
   return replaceRange(text, offset, offset, block);
 }
 
+/**
+ * Replaces an empty flow collection with `block` and keeps the comments in and after it.
+ *
+ * Comments inside the collection go before the new entries. A comment on the closing line
+ * stays on the key line. When both exist, the inside comments move above the key so that
+ * their order stays the same.
+ */
+function replaceEmptyFlow(
+  text: string,
+  node: YAML.Node,
+  block: string,
+  open: "{" | "[",
+  close: "}" | "]",
+): string {
+  const [start, end] = node.range!;
+  const lineEnd = text.indexOf("\n", end);
+  const afterLine = text.slice(end, lineEnd === -1 ? text.length : lineEnd);
+  const hasTrailingComment = /^[ \t]*#/.test(afterLine);
+  const raw = text.slice(start, end);
+  const openAt = raw.indexOf(open);
+  const closeAt = raw.lastIndexOf(close);
+  const inner = openAt === -1 || closeAt < openAt ? "" : raw.slice(openAt + 1, closeAt);
+  const comments: string[] = [];
+  for (const [index, line] of inner.split("\n").entries()) {
+    const hash = line.indexOf("#");
+    if (hash === -1) continue;
+    // A comment after the opening bracket has no indentation of its own. A comment on a
+    // later line keeps the indentation that it had inside the collection.
+    comments.push(index === 0 ? `  ${line.slice(hash)}` : line);
+  }
+  if (comments.length === 0 && !hasTrailingComment) {
+    return replaceRange(text, start, end, block);
+  }
+
+  const lineStart = text.lastIndexOf("\n", start - 1) + 1;
+  const keyLine = text.slice(lineStart, start).trimEnd();
+  const suffix = lineEnd === -1 ? "" : text.slice(lineEnd);
+  if (hasTrailingComment) {
+    const beforeKey = comments.length === 0 ? "" : `${comments.join("\n")}\n`;
+    return (
+      text.slice(0, lineStart) + beforeKey + keyLine + afterLine + "\n" + block + suffix
+    );
+  }
+  return text.slice(0, lineStart) + keyLine + "\n" + comments.join("\n") + "\n" + block + suffix;
+}
+
 /** Throws when the parse of an edited ledger fails or does not hold the new value. */
 function verify(text: string, holds: (ledger: NonNullable<ReturnType<typeof parseLedger>>) => boolean): string {
   const failures: string[] = [];
@@ -111,7 +157,7 @@ export function addPrefix(text: string, prefix: string, capability: string): str
     if (prefixes.flow && prefixes.items.length > 0) throw new LedgerEditRefusal("prefixes");
     if (prefixes.items.length === 0) {
       const block = `  ${entry.replace(/\n/g, "\n  ")}`;
-      edited = replaceRange(text, prefixes.range![0], prefixes.range![1], block);
+      edited = replaceEmptyFlow(text, prefixes, block, "{", "}");
     } else {
       const last = prefixes.items[prefixes.items.length - 1];
       const key = last.key as YAML.Scalar;
@@ -151,7 +197,8 @@ export function addRetired(text: string, entry: RetiredEntry): string {
   if (YAML.isSeq(retired)) {
     if (retired.flow && retired.items.length > 0) throw new LedgerEditRefusal("retired");
     if (retired.items.length === 0) {
-      edited = replaceRange(text, retired.range![0], retired.range![1], `  ${item.replace(/\n/g, "\n  ")}`);
+      const block = `  ${item.replace(/\n/g, "\n  ")}`;
+      edited = replaceEmptyFlow(text, retired, block, "[", "]");
     } else {
       const last = retired.items[retired.items.length - 1] as YAML.Node;
       const indent = lineIndent(text, last.range![0]);

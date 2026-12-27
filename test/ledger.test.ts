@@ -203,3 +203,171 @@ test("a ledger with no final newline keeps none after an edit", () => {
   assert.equal(withPrefix.endsWith("\n"), false);
   assert.deepEqual(parse(withPrefix).failures, []);
 });
+
+test("LDG-002 non-mapping prefixes values are rejected", () => {
+  const cases: Array<[string, string]> = [
+    ["sequence", "prefixes: []\nretired: []\n"],
+    ["set", "prefixes: !!set\n  WID:\n  OUT:\nretired: []\n"],
+    [
+      "omap",
+      "prefixes: !!omap\n  - WID:\n      capability: widget-parsing\n      next: 7\nretired: []\n",
+    ],
+    [
+      "pairs",
+      "prefixes: !!pairs\n  - WID:\n      capability: widget-parsing\n      next: 7\nretired: []\n",
+    ],
+    ["scalar", "prefixes: 7\nretired: []\n"],
+    ["null", "prefixes: null\nretired: []\n"],
+  ];
+  for (const [name, text] of cases) {
+    const { failures, ledger } = parse(text);
+    assert.deepEqual(failures, ["[ledger] openspec/spec-ids.yaml has no prefixes map."], name);
+    assert.deepEqual([...ledger!.prefixes], [], name);
+  }
+});
+
+test("LDG-002 malformed prefix keys and entry values are rejected", () => {
+  const cases: Array<[string, string, string]> = [
+    ["lowercase prefix", "wid", "capability: widget-parsing\n    next: 7"],
+    ["one-letter prefix", "W", "capability: widget-parsing\n    next: 7"],
+    ["non-string capability", "WID", "capability: 7\n    next: 7"],
+    ["zero next", "WID", "capability: widget-parsing\n    next: 0"],
+    ["negative next", "WID", "capability: widget-parsing\n    next: -1"],
+    ["fractional next", "WID", "capability: widget-parsing\n    next: 1.5"],
+    ["string next", "WID", "capability: widget-parsing\n    next: \"7\""],
+    ["null next", "WID", "capability: widget-parsing\n    next: null"],
+  ];
+  for (const [name, prefix, entry] of cases) {
+    const { failures } = parse(`prefixes:\n  ${prefix}:\n    ${entry}\nretired: []\n`);
+    assert.deepEqual(
+      failures,
+      [
+        `[ledger] openspec/spec-ids.yaml: prefix entry "${prefix}" needs a capability and a positive integer next.`,
+      ],
+      name,
+    );
+  }
+});
+
+test("LDG-003 retired must be a list and entries must have valid fields", () => {
+  const notList = parse("prefixes: {}\nretired: {}\n");
+  assert.deepEqual(notList.failures, ["[ledger] openspec/spec-ids.yaml has no retired list."]);
+
+  const invalid: Array<[string, string, string]> = [
+    [
+      "blank reason",
+      "{ id: WID-004, reason: \"   \" }",
+      '[ledger] openspec/spec-ids.yaml: retired entry {"id":"WID-004","reason":"   "} needs a well-formed id and a reason.',
+    ],
+    [
+      "non-string id",
+      "{ id: 7, reason: moved }",
+      '[ledger] openspec/spec-ids.yaml: retired entry {"id":7,"reason":"moved"} needs a well-formed id and a reason.',
+    ],
+    [
+      "non-string reason",
+      "{ id: WID-004, reason: 7 }",
+      '[ledger] openspec/spec-ids.yaml: retired entry {"id":"WID-004","reason":7} needs a well-formed id and a reason.',
+    ],
+    [
+      "non-string replaced_by",
+      "{ id: WID-004, reason: moved, replaced_by: 7 }",
+      "[ledger] openspec/spec-ids.yaml: replaced_by of WID-004 is not a well-formed identifier.",
+    ],
+    [
+      "bracketed replaced_by",
+      "{ id: WID-004, reason: moved, replaced_by: \"[RWD-002]\" }",
+      "[ledger] openspec/spec-ids.yaml: replaced_by of WID-004 is not a well-formed identifier.",
+    ],
+  ];
+  for (const [name, entry, expected] of invalid) {
+    const { failures } = parse(`prefixes: {}\nretired:\n  - ${entry}\n`);
+    assert.deepEqual(failures, [expected], name);
+  }
+
+  const unknown = parse(
+    "prefixes: {}\nretired:\n  - id: WID-004\n    reason: moved\n    implemented-by: binding\n",
+  );
+  assert.deepEqual(unknown.failures, []);
+  assert.equal(unknown.ledger!.retired.get("WID-4")!.fields["implemented-by"], "binding");
+});
+
+test("LDG-004.01 addPrefix preserves comments in and after an empty flow map", () => {
+  const cases: Array<[string, string, string[]]> = [
+    ["inside", "prefixes: { # keep inside\n}\nretired: []\n", ["# keep inside"]],
+    ["trailing", "prefixes: {}  # keep after\nretired: []\n", ["# keep after"]],
+    [
+      "inside and trailing",
+      "prefixes: { # keep inside\n}  # keep after\nretired: []\n",
+      ["# keep inside", "# keep after"],
+    ],
+  ];
+  for (const [name, text, comments] of cases) {
+    const edited = addPrefix(text, "RWD", "widget-rules");
+    const { failures, ledger } = parse(edited);
+    assert.deepEqual(failures, [], name);
+    assert.equal(ledger!.prefixes.get("RWD")!.capability, "widget-rules", name);
+    let at = -1;
+    for (const comment of comments) {
+      assert.equal(edited.split(comment).length - 1, 1, `${name}: ${comment}`);
+      const found = edited.indexOf(comment);
+      assert.ok(found > at, `${name}: comment order for ${comment}`);
+      at = found;
+    }
+    if (comments.includes("# keep after")) {
+      const keyLine = edited.split("\n").find((line) => line.startsWith("prefixes:"));
+      assert.ok(keyLine?.includes("# keep after"), `${name}: ${edited}`);
+    }
+    assert.match(edited, /retired: \[\]/, name);
+  }
+});
+
+test("LDG-004.01 addRetired preserves comments in and after an empty flow list", () => {
+  const cases: Array<[string, string, string[]]> = [
+    ["inside", "prefixes: {}\nretired: [ # keep inside\n]\n", ["# keep inside"]],
+    ["trailing", "prefixes: {}\nretired: []  # keep after\n", ["# keep after"]],
+    [
+      "inside and trailing",
+      "prefixes: {}\nretired: [ # keep inside\n]  # keep after\n",
+      ["# keep inside", "# keep after"],
+    ],
+  ];
+  for (const [name, text, comments] of cases) {
+    const edited = addRetired(text, { id: "WID-004", reason: "moved" });
+    const { failures, ledger } = parse(edited);
+    assert.deepEqual(failures, [], name);
+    assert.equal(ledger!.retired.get("WID-4")!.reason, "moved", name);
+    let at = -1;
+    for (const comment of comments) {
+      assert.equal(edited.split(comment).length - 1, 1, `${name}: ${comment}`);
+      const found = edited.indexOf(comment);
+      assert.ok(found > at, `${name}: comment order for ${comment}`);
+      at = found;
+    }
+    if (comments.includes("# keep after")) {
+      const keyLine = edited.split("\n").find((line) => line.startsWith("retired:"));
+      assert.ok(keyLine?.includes("# keep after"), `${name}: ${edited}`);
+    }
+    assert.match(edited, /prefixes: \{\}/, name);
+  }
+});
+
+test("LDG-004.01 scalar values round-trip through YAML quoting", () => {
+  for (const capability of ["#widget", "null", "*alias", "a:b", "[widget]", "'quoted'"]) {
+    const edited = addPrefix("prefixes: {}\nretired: []\n", "RWD", capability);
+    const { failures, ledger } = parse(edited);
+    assert.deepEqual(failures, [], capability);
+    assert.equal(ledger!.prefixes.get("RWD")!.capability, capability);
+  }
+  for (const reason of ["moved # after: review", "null", "*alias", "[moved]", "'quoted'"]) {
+    const edited = addRetired("prefixes: {}\nretired: []\n", {
+      id: "WID-004",
+      reason,
+      replacedBy: "RWD-002",
+    });
+    const { failures, ledger } = parse(edited);
+    assert.deepEqual(failures, [], reason);
+    assert.equal(ledger!.retired.get("WID-4")!.reason, reason);
+    assert.equal(ledger!.retired.get("WID-4")!.replacedBy, "RWD-2");
+  }
+});

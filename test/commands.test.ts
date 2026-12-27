@@ -265,3 +265,164 @@ test("CMD-009.02 removed requirement without a retired entry", () => {
   );
   assert.equal(result.ledger, undefined);
 });
+
+test("CMD-001 non-mapping prefixes give a ledger failure, not an internal error", () => {
+  const files: Files = { [LEDGER]: "prefixes: []\nretired: []\n" };
+  const results = [
+    prefixAdd({ files }, "RWD", "widget-rules"),
+    sync({ files, base: {} }),
+    show({ files }, "WID-001"),
+  ];
+  for (const result of results) {
+    assert.equal(result.code, 1);
+    assert.deepEqual(result.stderr, ["[ledger] openspec/spec-ids.yaml has no prefixes map."]);
+    assert.equal(result.ledger, undefined);
+    assert.ok(!result.stderr.some((line) => line.includes("internal error")));
+  }
+});
+
+test("CMD-003 uses the highest main, open-change, and retired requirement", () => {
+  const files: Files = {
+    [LEDGER]: ledger(PRS, "\n  - { id: PRS-040, reason: gone }"),
+    ...parsingSpec(req("PRS-030", "Main")),
+    "openspec/changes/add-x/specs/parsing/spec.md": spec(
+      req("PRS-035", "Open") + "### Requirement: PRS-099Malformed\n",
+    ),
+  };
+  const result = newId({ files }, "PRS");
+  assert.equal(result.code, 0);
+  assert.deepEqual(result.stdout, ["PRS-041"]);
+});
+
+test("CMD-006 rejects an empty reason and checks failures in order", () => {
+  const retired = "\n  - { id: WID-004, reason: gone }";
+  const noSpecs: Files = { [LEDGER]: ledger(WID, retired) };
+  const live: Files = {
+    [LEDGER]: ledger(WID, retired),
+    ...widgetSpec(req("WID-001", "One") + req("WID-004", "Four")),
+  };
+  const cases: Array<[string, Files, string, string, string, string | undefined]> = [
+    [
+      "prefix before reason",
+      noSpecs,
+      "XYZ-001",
+      "  ",
+      "prefix XYZ is not in openspec/spec-ids.yaml.",
+      undefined,
+    ],
+    [
+      "live before retired and reason",
+      live,
+      "WID-004",
+      "  ",
+      "WID-004 is live in openspec/specs/widget-parsing/spec.md.",
+      undefined,
+    ],
+    [
+      "retired before reason",
+      noSpecs,
+      "WID-004",
+      "  ",
+      "WID-004 is already retired.",
+      undefined,
+    ],
+    ["empty reason before replacement", noSpecs, "WID-005", "  ", "reason is empty.", "RWD-099"],
+  ];
+  for (const [name, files, id, reason, expected, replacedBy] of cases) {
+    const result = retire({ files }, id, reason, replacedBy);
+    assert.equal(result.code, 1, name);
+    assert.deepEqual(result.stderr, [expected], name);
+    assert.equal(result.ledger, undefined, name);
+  }
+  const replacement = retire({ files: noSpecs }, "WID-005", "moved", "RWD-099");
+  assert.equal(replacement.code, 1);
+  assert.deepEqual(replacement.stderr, ["replaced_by RWD-099 is not live."]);
+});
+
+test("CMD-007 shows live and retired blocks with live first", () => {
+  const files: Files = {
+    [LEDGER]: ledger(WID, "\n  - { id: WID-002, reason: moved, replaced_by: RWD-002 }"),
+    "openspec/specs/widget-parsing/spec.md": "### Requirement: WID-002 Widget key form\n",
+  };
+  const result = show({ files }, "WID-002");
+  assert.equal(result.code, 0);
+  assert.deepEqual(result.stdout, [
+    "WID-002 live",
+    "openspec/specs/widget-parsing/spec.md:1 WID-002 Widget key form",
+    "WID-002 retired",
+    "reason: moved",
+    "replaced_by: RWD-002",
+  ]);
+});
+
+test("CMD-008 a second sync is idempotent", () => {
+  const body = req("PRS-029", "A") + req("PRS-030", "B");
+  const files: Files = {
+    [LEDGER]: ledger(PRS),
+    ...parsingSpec(body),
+  };
+  const base = { "openspec/specs/parsing/spec.md": spec(body) };
+  const first = sync({ files, base });
+  assert.equal(first.code, 0);
+  assert.deepEqual(first.stdout, ["PRS: next 29 -> 31"]);
+  files[LEDGER] = first.ledger!;
+  const snapshot = JSON.stringify(files);
+  const second = sync({ files, base });
+  assert.equal(second.code, 0);
+  assert.deepEqual(second.stdout, ["next is up to date."]);
+  assert.equal(second.ledger, undefined);
+  assert.equal(JSON.stringify(files), snapshot);
+});
+
+test("CMD-009 base read errors refuse the sync", () => {
+  const files: Files = { [LEDGER]: ledger(WID), ...widgetSpec(req("WID-001", "One")) };
+  const result = sync({ files, base: new Error("bogus: unknown revision") });
+  assert.equal(result.code, 1);
+  assert.deepEqual(result.stderr, [
+    "[vanished-scenario] cannot read the main specs at the base ref: bogus: unknown revision",
+  ]);
+  assert.equal(result.ledger, undefined);
+});
+
+test("commands accept unpadded identifiers and publish padded forms", () => {
+  const scenarioFiles: Files = {
+    [LEDGER]: ledger(PRS, "\n  - { id: PRS-001.03, reason: merged }"),
+    ...parsingSpec(req("PRS-001", "One", ["PRS-001.01 A", "PRS-001.02 B"])),
+  };
+  assert.deepEqual(newId({ files: scenarioFiles }, "PRS-1").stdout, ["PRS-001.04"]);
+
+  const retireFiles: Files = { [LEDGER]: ledger(WID) };
+  const retired = retire({ files: retireFiles }, "WID-4", "moved");
+  assert.equal(retired.code, 0);
+  assert.deepEqual(retired.stdout, ["Retired WID-004."]);
+  const failures: string[] = [];
+  const parsed = parseLedger(retired.ledger, failures);
+  assert.deepEqual(failures, []);
+  assert.equal(parsed!.retired.get("WID-4")!.reason, "moved");
+
+  const shown = show({ files: { [LEDGER]: ledger(WID, "\n  - { id: WID-004, reason: moved }") } }, "WID-4");
+  assert.deepEqual(shown.stdout, ["WID-004 retired", "reason: moved"]);
+});
+
+test("CMD-008 sync updates every prefix once", () => {
+  const parsing = req("PRS-029", "A") + req("PRS-030", "B");
+  const widget = req("WID-002", "Two");
+  const files: Files = {
+    [LEDGER]: ledger(PRS + "  WID:\n    capability: widget-parsing\n    next: 2\n"),
+    "openspec/specs/parsing/spec.md": spec(parsing),
+    "openspec/specs/widget-parsing/spec.md": spec(widget),
+  };
+  const base = {
+    "openspec/specs/parsing/spec.md": spec(parsing),
+    "openspec/specs/widget-parsing/spec.md": spec(widget),
+  };
+  const result = sync({ files, base });
+  assert.equal(result.code, 0);
+  assert.deepEqual(result.stdout, ["PRS: next 29 -> 31", "WID: next 2 -> 3"]);
+  const failures: string[] = [];
+  const parsed = parseLedger(result.ledger, failures);
+  assert.deepEqual(failures, []);
+  assert.equal(parsed!.prefixes.get("PRS")!.next, 31);
+  assert.equal(parsed!.prefixes.get("WID")!.next, 3);
+  assert.deepEqual([...parsed!.retired.keys()], []);
+});

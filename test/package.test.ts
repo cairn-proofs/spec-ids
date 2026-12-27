@@ -132,3 +132,31 @@ test("PKG-004.01 help loads no YAML parser and no command code", () => {
   assert.ok(!urls.some((url) => url.includes("/src/cli/commands/")), urls.join("\n"));
   assert.ok(!urls.some((url) => url.includes("/src/commands/")), urls.join("\n"));
 });
+
+test("PKG-003.01 main entry exports every promised operation", () => {
+  const exported = library as unknown as Record<string, unknown>;
+  for (const name of [
+    "parseSpec",
+    "parseSpecs",
+    "parseLedger",
+    "ledgerExists",
+    "isRetired",
+    "addPrefix",
+    "addRetired",
+    "setNext",
+    "checkSpecIds",
+    "citations",
+    "readRepository",
+    "readBase",
+    "check",
+    "newId",
+    "prefixAdd",
+    "retire",
+    "show",
+    "sync",
+  ]) {
+    assert.equal(typeof exported[name], "function", name);
+  }
+  assert.equal(typeof exported.LedgerEditRefusal, "function");
+  assert.equal(exported.LEDGER, "openspec/spec-ids.yaml");
+});

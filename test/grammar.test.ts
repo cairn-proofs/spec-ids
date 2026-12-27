@@ -177,3 +177,44 @@ test("fixture line counts match the checkouts", () => {
     assert.equal(lines.filter((line) => line !== "").length - 1, count, name);
   }
 });
+
+test("IDG-001 and IDG-002 require a space and non-space after the identifier", () => {
+  for (const text of ["WID-001", "[WID-001]TLS", "WID-001  TLS", "[WID-001 TLS", "WID-001\tTLS", "WID-001 "]) {
+    const { bad } = parse(requirement(text));
+    assert.ok(
+      bad.some((line) => line.startsWith("[requirement-id]")),
+      `${JSON.stringify(text)}: ${JSON.stringify(bad)}`,
+    );
+  }
+  const valid = parse(requirement("WID-001 TLS"));
+  assert.deepEqual(valid.bad, []);
+  assert.equal(valid.headings[0].id, "WID-1");
+
+  for (const text of ["WID-002.01", "[WID-002.01]Valid", "WID-002.01  Valid"]) {
+    const { bad } = parse(requirement("WID-002 Widget") + scenario(text));
+    assert.ok(
+      bad.some((line) => line.startsWith("[scenario-id]")),
+      `${JSON.stringify(text)}: ${JSON.stringify(bad)}`,
+    );
+  }
+});
+
+test("IDG-003 bracketed and bare forms compare by canonical identifier", () => {
+  const bareParent = parse(
+    requirement("WID-002 Widget key form") + scenario("[WID-002.01] Valid key"),
+  );
+  assert.deepEqual(bareParent.bad, []);
+  assert.equal(bareParent.headings[1].id, "WID-2.1");
+
+  const bracketedParent = parse(
+    requirement("[WID-002] Widget key form") + scenario("WID-002.01 Valid key"),
+  );
+  assert.deepEqual(bracketedParent.bad, []);
+  assert.equal(bracketedParent.headings[1].id, "WID-2.1");
+});
+
+test("IDG-005 tilde fences exclude headings", () => {
+  const { headings, bad } = parse("~~~\n### Requirement: Example\n~~~\n");
+  assert.deepEqual(headings, []);
+  assert.deepEqual(bad, []);
+});

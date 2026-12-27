@@ -9,8 +9,8 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { LEDGER } from "../src/ids.ts";
-import { checkSpecIds } from "../src/rules.ts";
-import { SPEC_PATH, type Files } from "../src/markdown.ts";
+import { checkSpecIds, citations } from "../src/rules.ts";
+import { links, SPEC_PATH, type Files } from "../src/markdown.ts";
 
 const spec = (cap: string, body: string) =>
   `# ${cap} Specification\n\n## Purpose\nTest.\n\n## Requirements\n\n${body}`;
@@ -389,4 +389,135 @@ test("CHK-013.03 link to a bracketed heading", () => {
     "[TLS](../openspec/specs/encryption/spec.md#requirement-encrypt-001-tls-12-for-all-data-in-transit)\n";
   const out = checkSpecIds(f.files, f.base);
   assert.ok(!out.some((line) => line.startsWith("[link]")), JSON.stringify(out));
+});
+
+test("CHK-003 failures follow the rule order", () => {
+  const f = fixture();
+  f.files[WID] = f.files[WID].replace(
+    req("WID-005", "One widget per type", ["WID-005.01 Shared type"]),
+    "",
+  );
+  f.files[WID] +=
+    "### Requirement: Broken\n\n" +
+    req("WID-008", "Eight", []) +
+    req("WID-008", "Eight again", []);
+  f.files[LEDGER] = ledger(
+    "  bad:\n    capability: x\n",
+    "\n  - { id: WID-004, reason: moved, replaced_by: RWD-099 }",
+  );
+  f.files["openspec/specs/widget-rules/spec.md"] = spec("widget-rules", "");
+  f.files["docs/other.md"] =
+    "Unknown [WID-099].\n\n" +
+    "[Gone](../openspec/specs/widget-parsing/spec.md#requirement-wid-099-gone)\n";
+  const base = new Error("HEAD: missing");
+  cite("WID-001", "See [WID-006].")(f);
+
+  const out = checkSpecIds(f.files, base);
+  const rank = new Map([
+    ["requirement-id", 0],
+    ["scenario-id", 0],
+    ["scenario-parent", 0],
+    ["duplicate-id", 1],
+    ["ledger", 2],
+    ["prefix", 3],
+    ["next", 4],
+    ["missing-id", 5],
+    ["vanished-scenario", 6],
+    ["retired-reuse", 7],
+    ["replaced-by", 7],
+    ["citation", 8],
+    ["link", 8],
+    ["forward-citation", 9],
+  ]);
+  const seen = new Set<string>();
+  let previous = -1;
+  for (const line of out) {
+    const rule = /^\[([^\]]+)\]/.exec(line)?.[1];
+    assert.ok(rule !== undefined && rank.has(rule), line);
+    const current = rank.get(rule)!;
+    assert.ok(current >= previous, `rule order failed:\n${out.join("\n")}`);
+    previous = current;
+    seen.add(rule);
+  }
+  for (const rule of [
+    "requirement-id",
+    "duplicate-id",
+    "ledger",
+    "prefix",
+    "next",
+    "missing-id",
+    "vanished-scenario",
+    "retired-reuse",
+    "replaced-by",
+    "citation",
+    "link",
+    "forward-citation",
+  ]) {
+    assert.ok(seen.has(rule), `missing ${rule}:\n${out.join("\n")}`);
+  }
+});
+
+test("CHK-004 duplicate scenario identifiers fail", () => {
+  const f = fixture();
+  replace(
+    f.files,
+    WID,
+    "#### Scenario: WID-002.02 Uppercase letters",
+    "#### Scenario: WID-002.01 Duplicate",
+  );
+  const out = checkSpecIds(f.files, f.base);
+  assert.ok(
+    out.some(
+      (line) =>
+        line.startsWith("[duplicate-id]") && line.includes("WID-002.01 is on 2 headings"),
+    ),
+    JSON.stringify(out),
+  );
+});
+
+test("CHK-013 links accept titles and ignore excluded target characters", () => {
+  assert.deepEqual(
+    [...links('[Good](../openspec/specs/widget-parsing/spec.md#anchor "Title")')],
+    ["../openspec/specs/widget-parsing/spec.md#anchor"],
+  );
+  for (const text of ["[a](target#one(two)", "[b](target#one]two)"]) {
+    assert.deepEqual([...links(text)], [], text);
+  }
+
+  const f = fixture();
+  f.files["docs/other.md"] =
+    '[Titled](../openspec/specs/widget-parsing/spec.md#requirement-wid-002-widget-key-form "Key form")\n' +
+    '[Excluded](../openspec/specs/widget-parsing/spec.md#bad(anchor))\n';
+  let out = checkSpecIds(f.files, f.base);
+  assert.ok(!out.some((line) => line.startsWith("[link]")), JSON.stringify(out));
+
+  f.files["docs/other.md"] =
+    '[Titled](../openspec/specs/widget-parsing/spec.md#requirement-wid-099-gone "Gone")\n';
+  out = checkSpecIds(f.files, f.base);
+  assert.ok(
+    out.some(
+      (line) => line.startsWith("[link]") && line.includes("#requirement-wid-099-gone"),
+    ),
+    JSON.stringify(out),
+  );
+});
+
+test("IDG-005 links in inline code and fences are not links", () => {
+  const f = fixture();
+  f.files["docs/other.md"] =
+    "`[inline](../openspec/specs/widget-parsing/spec.md#missing-inline)`\n\n" +
+    "```\n[fenced](../openspec/specs/widget-parsing/spec.md#missing-fenced)\n```\n\n" +
+    "~~~\n[tilde](../openspec/specs/widget-parsing/spec.md#missing-tilde)\n~~~\n";
+  const out = checkSpecIds(f.files, f.base);
+  assert.ok(!out.some((line) => line.startsWith("[link]")), JSON.stringify(out));
+});
+
+test("citations yields bracketed identifiers with file and line", () => {
+  const files: Files = {
+    "docs/a.md": "See [WID-002] and `[OUT-009]`.\n\n~~~\n[PRS-007]\n~~~\n[AC-2]\n",
+  };
+  assert.deepEqual([...citations(files)], [
+    { file: "docs/a.md", line: 1, id: "WID-2", cited: "WID-002" },
+    { file: "docs/a.md", line: 6, id: "AC-2", cited: "AC-2" },
+  ]);
 });

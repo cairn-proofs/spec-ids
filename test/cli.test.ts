@@ -199,3 +199,168 @@ test("sync writes next", () => {
     /next: 31/,
   );
 });
+
+test("CMD-002 usage errors reject missing and malformed arguments", () => {
+  const cases: Array<[string, string[]]> = [
+    ["missing command", []],
+    ["missing new argument", ["new"]],
+    ["missing show argument", ["show"]],
+    ["missing prefix argument", ["prefix", "add"]],
+    ["missing capability", ["prefix", "add", "RWD"]],
+    ["missing reason", ["retire", "WID-001"]],
+    ["unknown option", ["check", "--bogus"]],
+    ["empty base", ["check", "--base", ""]],
+    ["malformed prefix", ["prefix", "add", "wid", "--capability", "widget-rules"]],
+    ["bracketed identifier", ["show", "[WID-002]"]],
+    ["scenario for new requirement", ["new", "WID-002.01"]],
+    ["dot capability", ["prefix", "add", "RWD", "--capability", "."]],
+    ["slash capability", ["prefix", "add", "RWD", "--capability", "a/b"]],
+    [
+      "capability line break",
+      ["prefix", "add", "RWD", "--capability", "bad\ncapability"],
+    ],
+    ["blank reason", ["retire", "WID-001", "--reason", "   "]],
+    ["carriage-return reason", ["retire", "WID-001", "--reason", "a\rb"]],
+    [
+      "bracketed replacement",
+      ["retire", "WID-001", "--reason", "x", "--replaced-by", "[RWD-002]"],
+    ],
+  ];
+  for (const [name, args] of cases) {
+    const dir = project(passing);
+    const before = fs.readFileSync(path.join(dir, "openspec/spec-ids.yaml"), "utf8");
+    const result = run(dir, args);
+    assert.equal(result.code, 2, `${name}: ${result.stderr}`);
+    assert.match(result.stderr, /Usage: spec-ids /, name);
+    assert.equal(result.stdout, "", name);
+    assert.equal(
+      fs.readFileSync(path.join(dir, "openspec/spec-ids.yaml"), "utf8"),
+      before,
+      name,
+    );
+  }
+});
+
+test("LDG-004.04 flow-collection refusal writes nothing", () => {
+  const flowRetired =
+    "prefixes:\n  WID:\n    capability: widget-parsing\n    next: 2\n" +
+    "retired: [ { id: WID-001, reason: gone } ]\n";
+  const retiredDir = project({ "openspec/spec-ids.yaml": flowRetired });
+  const retired = run(retiredDir, ["retire", "WID-002.03", "--reason", "x"]);
+  assert.equal(retired.code, 1);
+  assert.equal(
+    retired.stderr,
+    "openspec/spec-ids.yaml: retired is a flow collection with entries; edit it by hand.\n",
+  );
+  assert.equal(retired.stdout, "");
+  assert.equal(fs.readFileSync(path.join(retiredDir, "openspec/spec-ids.yaml"), "utf8"), flowRetired);
+  assert.deepEqual(
+    fs.readdirSync(path.join(retiredDir, "openspec")).filter((name) => name.includes(".tmp-")),
+    [],
+  );
+
+  const flowPrefixes =
+    "prefixes: { WID: { capability: widget-parsing, next: 2 } }\nretired: []\n";
+  const prefixDir = project({ "openspec/spec-ids.yaml": flowPrefixes });
+  const prefix = run(prefixDir, ["prefix", "add", "RWD", "--capability", "widget-rules"]);
+  assert.equal(prefix.code, 1);
+  assert.equal(
+    prefix.stderr,
+    "openspec/spec-ids.yaml: prefixes is a flow collection with entries; edit it by hand.\n",
+  );
+  assert.equal(prefix.stdout, "");
+  assert.equal(fs.readFileSync(path.join(prefixDir, "openspec/spec-ids.yaml"), "utf8"), flowPrefixes);
+  assert.deepEqual(
+    fs.readdirSync(path.join(prefixDir, "openspec")).filter((name) => name.includes(".tmp-")),
+    [],
+  );
+});
+
+test("readBase reads committed specs below the git root", () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), "spec-ids-base-"));
+  const dir = path.join(root, "nested", "project");
+  fs.mkdirSync(dir, { recursive: true });
+  const git = (...args: string[]) => {
+    const result = spawnSync("git", args, { cwd: root, encoding: "utf8" });
+    assert.equal(result.status, 0, `git ${args.join(" ")}: ${result.stderr}`);
+    return result;
+  };
+  git("init", "-q");
+  git("config", "user.email", "test@example.com");
+  git("config", "user.name", "Test");
+  git("config", "commit.gpgsign", "false");
+  const ledger = "prefixes:\n  PRS:\n    capability: parsing\n    next: 2\nretired: []\n";
+  const baseSpec =
+    "### Requirement: PRS-001 Parse a document\n\n" +
+    "#### Scenario: PRS-001.01 Works\n\n" +
+    "#### Scenario: PRS-001.02 Removed\n";
+  fs.mkdirSync(path.join(dir, "openspec", "specs", "parsing"), { recursive: true });
+  fs.writeFileSync(path.join(dir, "openspec", "spec-ids.yaml"), ledger);
+  fs.writeFileSync(path.join(dir, "openspec", "specs", "parsing", "spec.md"), baseSpec);
+  git("add", ".");
+  git("commit", "-q", "-m", "base");
+
+  fs.writeFileSync(
+    path.join(dir, "openspec", "specs", "parsing", "spec.md"),
+    "### Requirement: PRS-001 Parse a document\n\n#### Scenario: PRS-001.01 Works\n",
+  );
+  const result = run(dir, ["check", "--base", "HEAD"]);
+  assert.equal(result.code, 1);
+  assert.match(
+    result.stderr,
+    /\[vanished-scenario\] PRS-001\.02 is in the base specs and is neither live nor retired\./,
+  );
+  assert.equal(result.stdout, "1 spec identifier failure(s)\n");
+});
+
+test("CMD-009.01 sync refusal leaves the ledger unchanged", () => {
+  const ledger = "prefixes:\n  WID:\n    capability: widget-parsing\n    next: 7\nretired: []\n";
+  const dir = project({
+    "openspec/spec-ids.yaml": ledger,
+    "openspec/specs/widget-rules/spec.md": "### Requirement: RWD-001 Rule\n",
+  });
+  const result = run(dir, ["sync"]);
+  assert.equal(result.code, 1);
+  assert.equal(
+    result.stderr,
+    "[prefix] capability widget-rules has no prefix in openspec/spec-ids.yaml.\n",
+  );
+  assert.equal(result.stdout, "");
+  assert.equal(fs.readFileSync(path.join(dir, "openspec/spec-ids.yaml"), "utf8"), ledger);
+  assert.deepEqual(
+    fs.readdirSync(path.join(dir, "openspec")).filter((name) => name.includes(".tmp-")),
+    [],
+  );
+});
+
+test("a project read error exits 1 without standard output", () => {
+  const dir = project({});
+  fs.writeFileSync(path.join(dir, "openspec"), "not a directory");
+  const result = run(dir, ["check"]);
+  assert.equal(result.code, 1);
+  assert.equal(result.stdout, "");
+  assert.match(result.stderr, /ENOTDIR|not a directory/i);
+});
+
+test("a ledger write failure keeps the old ledger", (t) => {
+  if (process.getuid?.() === 0) {
+    t.skip("root can write a read-only directory");
+    return;
+  }
+  const dir = project({ "openspec/spec-ids.yaml": LEDGER });
+  const openspec = path.join(dir, "openspec");
+  fs.chmodSync(openspec, 0o500);
+  try {
+    const result = run(dir, ["prefix", "add", "RWD", "--capability", "widget-rules"]);
+    assert.equal(result.code, 1);
+    assert.equal(result.stdout, "");
+    assert.match(result.stderr, /EACCES|permission denied/i);
+    assert.equal(fs.readFileSync(path.join(dir, "openspec/spec-ids.yaml"), "utf8"), LEDGER);
+    assert.deepEqual(
+      fs.readdirSync(openspec).filter((name) => name.includes(".tmp-")),
+      [],
+    );
+  } finally {
+    fs.chmodSync(openspec, 0o700);
+  }
+});
