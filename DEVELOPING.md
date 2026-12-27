@@ -3,7 +3,11 @@
 ## Requirements
 
 1. Node.js 22.20 or later.
-2. [OpenSpec](https://github.com/Fission-AI/OpenSpec) 2.4.0 or later. The project links the
+2. [mise](https://mise.jdx.dev) installs the tools that `mise.toml` pins: Node.js, OpenSpec, Opengrep and
+   OSV-Scanner. Run `mise install` once. `mise.lock` and the files of `.mise/locks/` hold the checksums and the locked
+   dependencies of these tools, so commit them. After a change to a version in `mise.toml`, run `mise lock` and commit
+   the result.
+3. [OpenSpec](https://github.com/Fission-AI/OpenSpec) 2.4.0 or later. The project links the
    `cairn-spec-driven` preset of
    [cairn-proofs/openspec](https://github.com/cairn-proofs/openspec), whose README lists what
    the preset needs.
@@ -20,7 +24,22 @@ npm ci
 npm run build
 npm run typecheck
 npm test
+npm run lint
+npm run sast
+npm run vuln
 ```
+
+`npm run check` runs `typecheck`, `lint`, `test`, `sast` and `vuln` in that order, and stops at the first failure.
+
+1. `npm run lint` runs [Biome](https://biomejs.dev) on `src/`, `scripts/` and `test/`. A warning fails the run.
+   `biome.json` lists the skipped files and the two style rules that are off. To accept a finding, add a `biome-ignore`
+   comment that states the reason.
+2. `npm run sast` runs [Opengrep](https://github.com/opengrep/opengrep) on `src/`, `scripts/` and `test/` with the
+   rules of `.semgrep/rules.yml`. The rules use the Semgrep rule syntax. The run needs no network and no third-party
+   rules. Any finding fails the run. To accept a finding, add a `// nosemgrep: <rule-id>` comment to the line, and state
+   the reason in a comment above it.
+3. `npm run vuln` runs OSV-Scanner on `package-lock.json` and fails when a locked package has a known advisory. It
+   needs the network.
 
 `npm test` runs the tests from source with the Node.js test runner. The tests that need a
 process run `node src/cli/main.ts` in temporary git repositories.

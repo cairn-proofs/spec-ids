@@ -1,0 +1,16 @@
+{
+  "files": {
+    "includes": ["src/**", "scripts/**", "test/**", "!test/fixtures"]
+  },
+  "formatter": { "enabled": false },
+  "assist": { "enabled": false },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "style": {
+        "noNonNullAssertion": "off",
+        "useTemplate": "off"
+      }
+    }
+  }
+}

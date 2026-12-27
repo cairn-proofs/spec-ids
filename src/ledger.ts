@@ -52,6 +52,7 @@ export function parseLedger(text: string | undefined, failures: string[]): Ledge
     failures.push(`[ledger] ${LEDGER} does not exist.`);
     return undefined;
   }
+  // biome-ignore lint/suspicious/noExplicitAny: YAML.parse returns untyped data, and each field is checked below.
   let data: any;
   try {
     data = YAML.parse(text);
@@ -67,6 +68,7 @@ export function parseLedger(text: string | undefined, failures: string[]): Ledge
     failures.push(`[ledger] ${LEDGER} has no prefixes map.`);
     return ledger;
   }
+  // biome-ignore lint/suspicious/noExplicitAny: the entries of the parsed map are untyped, and each field is checked below.
   for (const [prefix, entry] of Object.entries<any>(prefixes)) {
     if (
       !PREFIX.test(prefix) ||
