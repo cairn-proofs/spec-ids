@@ -1,0 +1,618 @@
+# oscal-bindings-go cb751c4
+### Requirement: APR-001 The repository publishes the API reference of oscal/v1 from main
+#### Scenario: APR-001.01 Each exported identifier has an anchor
+#### Scenario: APR-001.02 The reference shows the examples
+#### Scenario: APR-001.03 A local build adds no file to the repository
+### Requirement: APR-002 Each doc link resolves, and each link to an identifier has its anchor
+#### Scenario: APR-002.01 A link in a godoc comment goes to its identifier
+#### Scenario: APR-002.02 A link from a declaration goes to its type
+#### Scenario: APR-002.03 A doc link that names no identifier breaks the rule
+### Requirement: APR-003 Each page of the reference names its source
+#### Scenario: APR-003.01 The label names the commit
+### Requirement: APR-004 A failed build does not change the published reference
+#### Scenario: APR-004.01 The generation fails
+#### Scenario: APR-004.02 A link has no anchor
+#### Scenario: APR-004.03 A doc link names no identifier
+#### Scenario: APR-004.04 A page has no label
+### Requirement: BOP-001 NewHash builds a hash
+#### Scenario: BOP-001.01 The default algorithm
+#### Scenario: BOP-001.02 A constant of HashAlgorithm
+#### Scenario: BOP-001.03 An algorithm that is not a constant
+### Requirement: BOP-002 NewRlink builds an rlink
+#### Scenario: BOP-002.01 Only a reference
+#### Scenario: BOP-002.02 A media type and a hash
+### Requirement: BOP-003 NewResource builds a resource
+#### Scenario: BOP-003.01 A generated identifier
+#### Scenario: BOP-003.02 An identifier and a title
+### Requirement: BOP-004 A key gives a UUID version 5
+#### Scenario: BOP-004.01 The derived identifier
+#### Scenario: BOP-004.02 Two keys that differ in case
+### Requirement: BOP-005 The options and the result
+#### Scenario: BOP-005.01 A nil option
+#### Scenario: BOP-005.02 Two options of one kind
+#### Scenario: BOP-005.03 A change to a slice of the caller
+### Requirement: BOP-006 Invalid input gives a builder error
+#### Scenario: BOP-006.01 An algorithm that the schema rejects
+#### Scenario: BOP-006.02 A constraint failure
+#### Scenario: BOP-006.03 An empty list
+#### Scenario: BOP-006.07 An empty list of hashes
+#### Scenario: BOP-006.08 An empty list of document identifiers
+#### Scenario: BOP-006.09 An empty list of hashes in a nested rlink
+#### Scenario: BOP-006.04 A key and an identifier
+#### Scenario: BOP-006.05 A key that is not valid UTF-8
+#### Scenario: BOP-006.06 A title that is not valid UTF-8
+### Requirement: BOP-007 The limits of the binding apply to the builders
+#### Scenario: BOP-007.01 A resource over the work limit
+### Requirement: CFR-001 go test runs each corpus case as a subtest
+#### Scenario: CFR-001.01 Each case has a subtest
+#### Scenario: CFR-001.02 An operation with no implementation does not pass
+#### Scenario: CFR-001.05 A YAML operation runs
+#### Scenario: CFR-001.06 A case for a binding with YAML runs
+#### Scenario: CFR-001.07 A case for a binding without YAML is skipped
+### Requirement: CFR-002 The expected-failure record decides the result of the run
+#### Scenario: CFR-002.01 A listed case that passes fails the run
+#### Scenario: CFR-002.02 A stale id fails the run
+#### Scenario: CFR-002.03 A case that is not listed and does not pass fails the run
+#### Scenario: CFR-002.04 A listed case that does not pass does not fail the run
+### Requirement: CFR-003 go test checks the corpus result of the traceability record
+#### Scenario: CFR-003.01 A corpus result that agrees with the run
+#### Scenario: CFR-003.02 A count of another corpus
+#### Scenario: CFR-003.03 An expected failure that the corpus result does not state
+#### Scenario: CFR-003.04 An id that the run does not give
+#### Scenario: CFR-003.05 A record without a corpus result
+#### Scenario: CFR-003.06 A skipped case is not a failed case
+#### Scenario: CFR-003.07 A run of part of the corpus
+### Requirement: CEV-001 The evaluated manifest is the one of the pinned archive
+#### Scenario: CEV-001.01 The copy has the bytes of the archive
+#### Scenario: CEV-001.02 A copy that differs from its file
+### Requirement: CEV-002 One interface evaluates the entries on a tree
+#### Scenario: CEV-002.01 An evaluator that gives a fixed list
+### Requirement: CEV-003 An entry with no id or no context node gives no failure
+#### Scenario: CEV-003.01 A closed entry with no id
+#### Scenario: CEV-003.02 An entry with no id lists the value
+#### Scenario: CEV-003.03 An entry with no document context query
+### Requirement: CEV-004 The failures are in the order of their locations
+#### Scenario: CEV-004.01 Two locations that differ in an index
+#### Scenario: CEV-004.02 Two entries at one location
+### Requirement: CEV-005 A failure is an entry of the parse error
+#### Scenario: CEV-005.01 The first property of the first control
+#### Scenario: CEV-005.02 Two entries at one location
+#### Scenario: CEV-005.03 A document that fails the schema
+#### Scenario: CEV-005.04 The validity check
+#### Scenario: CEV-005.05 Two entries with one id
+### Requirement: CEV-006 The work of an evaluation does not compare each node with each other node
+#### Scenario: CEV-006.01 Many nodes with one key
+#### Scenario: CEV-006.02 Nested controls with many parts
+#### Scenario: CEV-006.03 Nested groups with many properties
+### Requirement: CEV-007 The work of an evaluation has a limit that grows with the document
+#### Scenario: CEV-007.01 A catalog within the limit
+#### Scenario: CEV-007.02 Controls nested as deep as the JSON reader accepts
+#### Scenario: CEV-007.03 The validity check
+### Requirement: CEV-008 A parse error carries at most 1,000 entries
+#### Scenario: CEV-008.01 More failures than the limit
+#### Scenario: CEV-008.02 Fewer failures than the limit
+#### Scenario: CEV-008.03 Many failures in a deep document
+### Requirement: CEV-009 The entries share one read of the tree for their document context queries
+#### Scenario: CEV-009.01 One read for all entries
+#### Scenario: CEV-009.02 The same failures
+### Requirement: CEV-010 The evaluator evaluates the element context queries of a type
+#### Scenario: CEV-010.01 A hash with the wrong length
+#### Scenario: CEV-010.02 A reference that the element cannot decide
+#### Scenario: CEV-010.03 An entry with no query for the type
+#### Scenario: CEV-010.04 An index entry
+#### Scenario: CEV-010.05 Two components with one identifier
+### Requirement: CEV-011 An element of a single-or-many type is evaluated item by item
+#### Scenario: CEV-011.01 A failure in the second item
+#### Scenario: CEV-011.02 One item that is not in a list
+#### Scenario: CEV-011.03 An empty list
+### Requirement: CEV-012 The limits of the work and of the failures apply to an element
+#### Scenario: CEV-012.01 More failures than the limit
+#### Scenario: CEV-012.02 Failures of two items over the limit
+#### Scenario: CEV-012.03 Work over the limit
+#### Scenario: CEV-012.04 Exactly 1,000 failures, and one more
+#### Scenario: CEV-012.05 Exactly 1,000 failures
+### Requirement: CEV-013 An entry of the parse error carries the departure of its manifest entry
+#### Scenario: CEV-013.01 A manifest entry with a departure
+#### Scenario: CEV-013.02 A manifest entry without a departure
+### Requirement: OPS-001 Parse and ParseString read a document from bytes or text
+#### Scenario: OPS-001.01 Parse from bytes
+#### Scenario: OPS-001.02 Parse from text
+#### Scenario: OPS-001.03 Bytes that are not valid UTF-8
+#### Scenario: OPS-001.04 A failure returns no document
+### Requirement: OPS-002 ParseFile reads a document from a path
+#### Scenario: OPS-002.01 A file with characters outside ASCII
+#### Scenario: OPS-002.02 A path that does not exist
+#### Scenario: OPS-002.03 A path that is a directory
+#### Scenario: OPS-002.04 A file that is not a valid document
+### Requirement: OPS-003 A typed parser returns its document wrapper
+#### Scenario: OPS-003.01 A document of the expected type
+#### Scenario: OPS-003.02 A document of another type
+#### Scenario: OPS-003.03 A document that fails the schema
+#### Scenario: OPS-003.04 Each document type has a parser
+### Requirement: OPS-004 Valid is the validity check
+#### Scenario: OPS-004.01 A valid document
+#### Scenario: OPS-004.02 Input that is not a valid document
+#### Scenario: OPS-004.03 A valid document over a limit
+### Requirement: OPS-005 Serialize writes a document in the pretty or the compact form
+#### Scenario: OPS-005.01 The default is the pretty form
+#### Scenario: OPS-005.02 The compact form on request
+#### Scenario: OPS-005.03 A nil document
+#### Scenario: OPS-005.04 A document that no JSON text can represent
+### Requirement: OPS-006 ParseReport, ParseReportString and ParseReportFile return the constraint failures
+#### Scenario: OPS-006.01 A document that fails only the constraint manifest
+#### Scenario: OPS-006.02 A conformant document
+#### Scenario: OPS-006.03 Report from text
+#### Scenario: OPS-006.04 A document that fails the schema
+#### Scenario: OPS-006.05 A path that does not exist
+#### Scenario: OPS-006.06 More constraint failures than the limit
+#### Scenario: OPS-006.07 Work over the limit
+#### Scenario: OPS-006.08 Nesting over the limit
+### Requirement: OPS-007 A typed report form returns its document wrapper and the constraint failures
+#### Scenario: OPS-007.01 A catalog that fails only the constraint manifest
+#### Scenario: OPS-007.02 A document of another type
+#### Scenario: OPS-007.03 A document of another type that fails the constraint manifest
+#### Scenario: OPS-007.04 Each document type has a report form
+### Requirement: EOP-001 ElementTypes lists the element types
+#### Scenario: EOP-001.01 The list
+#### Scenario: EOP-001.02 The caller changes the list
+### Requirement: EOP-002 ElementResult holds the verdict and the failures
+#### Scenario: EOP-002.01 A schema failure
+#### Scenario: EOP-002.02 A constraint failure
+#### Scenario: EOP-002.03 A valid element
+### Requirement: EOP-003 ValidateElement checks one element from JSON bytes
+#### Scenario: EOP-003.01 A valid element
+#### Scenario: EOP-003.02 An invalid element
+#### Scenario: EOP-003.03 A list element
+### Requirement: EOP-004 An unknown type and bytes that are not JSON are errors
+#### Scenario: EOP-004.01 An unknown type
+#### Scenario: EOP-004.02 An unknown type and bad bytes
+#### Scenario: EOP-004.03 Bytes that are not JSON
+### Requirement: EOP-005 The limits of the binding apply to ValidateElement
+#### Scenario: EOP-005.01 An element nested over the depth limit
+#### Scenario: EOP-005.02 An element over the work limit
+#### Scenario: EOP-005.03 More failures than the limit
+#### Scenario: EOP-005.04 Many schema failures
+### Requirement: EOP-006 No failure of an element carries a departure
+#### Scenario: EOP-006.01 A failure of a rule with a departure
+### Requirement: ERM-001 The category test is errors.Is with a category value
+#### Scenario: ERM-001.01 A wrapped error keeps its categories
+### Requirement: ERM-002 errors.As gives the limit property and the failure entries
+#### Scenario: ERM-002.01 An error without the limit property
+#### Scenario: ERM-002.02 An error with the version property
+#### Scenario: ERM-002.03 An error without the version property
+### Requirement: ERM-003 A failure entry identifies its location with an RFC 9535 Normalized Path
+#### Scenario: ERM-003.01 Location of a member
+#### Scenario: ERM-003.02 Location of an array item
+#### Scenario: ERM-003.03 A schema failure has no constraint id
+### Requirement: ERM-004 A failure entry gives its departure
+#### Scenario: ERM-004.01 A failure of the vendored schema
+#### Scenario: ERM-004.02 A failure with a departure
+### Requirement: FOP-001 NewFacade wraps a document
+#### Scenario: FOP-001.01 Wrap a parsed catalog
+#### Scenario: FOP-001.02 A nil pointer to a wrapper
+### Requirement: FOP-002 The facade reads the common fields of each document type
+#### Scenario: FOP-002.01 The body and the metadata
+#### Scenario: FOP-002.02 The version and the identifier
+#### Scenario: FOP-002.03 A change to the wrapper
+### Requirement: FOP-003 Three parse functions build a facade
+#### Scenario: FOP-003.01 A facade from bytes
+#### Scenario: FOP-003.02 A path that does not exist
+#### Scenario: FOP-003.03 Text that is not a document
+### Requirement: FOP-004 AssessmentPeriod gives the bounds as text
+#### Scenario: FOP-004.01 A catalog
+#### Scenario: FOP-004.02 The offset stays as written
+#### Scenario: FOP-004.03 Only at-frequency timing
+#### Scenario: FOP-004.04 A result with no end
+#### Scenario: FOP-004.05 A result with no end before a result with an end
+### Requirement: FOP-005 AssessmentPeriod compares each fraction digit
+#### Scenario: FOP-005.01 The tenth fraction digit
+#### Scenario: FOP-005.02 Trailing zeros give an equal instant
+#### Scenario: FOP-005.03 A value that is not a datetime
+#### Scenario: FOP-005.04 A comma before the fraction
+### Requirement: FOP-006 A facade with no document panics
+#### Scenario: FOP-006.01 A zero facade
+#### Scenario: FOP-006.02 A nil facade
+### Requirement: IRX-001 A pattern matches only the full string
+#### Scenario: IRX-001.01 A part of the string
+#### Scenario: IRX-001.02 An alternation
+#### Scenario: IRX-001.03 The empty pattern
+### Requirement: IRX-002 The dot does not match a line feed or a carriage return
+#### Scenario: IRX-002.01 A carriage return
+#### Scenario: IRX-002.02 A pattern that lists the two characters
+#### Scenario: IRX-002.03 A character outside the Basic Multilingual Plane
+### Requirement: IRX-003 The characters `^` and `$` match only themselves
+#### Scenario: IRX-003.01 A dollar sign
+#### Scenario: IRX-003.02 A circumflex
+### Requirement: IRX-004 Escapes, classes and categories have the meaning of RFC 9485
+#### Scenario: IRX-004.01 An escaped bracket and a dash at the end of a class
+#### Scenario: IRX-004.02 A category escape
+#### Scenario: IRX-004.03 A complement category escape
+#### Scenario: IRX-004.04 A quantity with no upper bound
+### Requirement: IRX-005 A text that is not an I-Regexp gives an error
+#### Scenario: IRX-005.01 Syntax of other dialects
+#### Scenario: IRX-005.02 A bracket that is not closed
+#### Scenario: IRX-005.03 A count over the limit
+#### Scenario: IRX-005.04 A range or a count with reversed bounds
+#### Scenario: IRX-005.05 The patterns of the manifest
+### Requirement: JCD-001 The parse path decodes a tree that passed the schema check
+#### Scenario: JCD-001.01 Valid catalog
+#### Scenario: JCD-001.02 Unknown field
+#### Scenario: JCD-001.03 A catalog that fails a constraint
+#### Scenario: JCD-001.04 A catalog that fails the schema and a constraint
+### Requirement: JCD-002 The decoder keeps the forms that the contract compares
+#### Scenario: JCD-002.01 Branch by distinguishing property
+#### Scenario: JCD-002.02 Object without a distinguishing property
+#### Scenario: JCD-002.03 One item
+#### Scenario: JCD-002.04 List with one item
+#### Scenario: JCD-002.05 Off-list value of an open enum
+#### Scenario: JCD-002.06 Text of a datetime and a number
+### Requirement: JCD-003 The encoder writes the forms that the contract requires
+#### Scenario: JCD-003.01 OSCAL key
+#### Scenario: JCD-003.02 Absent optional field
+#### Scenario: JCD-003.03 Optional list with no item
+#### Scenario: JCD-003.04 Single-or-many written as one item
+#### Scenario: JCD-003.05 Single-or-many written as a list
+#### Scenario: JCD-003.06 Datetime with offset and seven fraction digits
+### Requirement: JCD-004 The encoder has a pretty form and a compact form
+#### Scenario: JCD-004.01 Pretty form
+#### Scenario: JCD-004.02 Compact form
+### Requirement: JCD-005 The encoder reports a value that no OSCAL JSON text can represent
+#### Scenario: JCD-005.01 Nil item of a union list
+#### Scenario: JCD-005.02 One item recorded and two items held
+#### Scenario: JCD-005.03 Number text that is not a number
+#### Scenario: JCD-005.04 String that is not valid UTF-8
+#### Scenario: JCD-005.05 Model that holds itself
+### Requirement: JCD-006 A document wrapper reads JSON through the parse path
+#### Scenario: JCD-006.01 Valid catalog
+#### Scenario: JCD-006.02 Document of another type
+#### Scenario: JCD-006.03 Schema failure
+### Requirement: JCD-007 A generated type writes JSON through the encoder
+#### Scenario: JCD-007.01 Value and pointer
+#### Scenario: JCD-007.02 Document held in an interface
+#### Scenario: JCD-007.03 Single-or-many alone
+#### Scenario: JCD-007.04 Encoder error
+### Requirement: JTR-001 The tree keeps the order of members and the text of numbers
+#### Scenario: JTR-001.01 The text of a number
+#### Scenario: JTR-001.02 The order of members
+### Requirement: JTR-002 A walk gives the location of each node
+#### Scenario: JTR-002.01 The locations of an object and its members
+### Requirement: JTR-003 A member name renders with the escapes of RFC 9535
+#### Scenario: JTR-003.01 Quote and backslash in a name
+#### Scenario: JTR-003.02 Control characters in a name
+#### Scenario: JTR-003.03 Characters that stay as they are
+### Requirement: JTR-004 A location renders as an RFC 9535 Normalized Path
+#### Scenario: JTR-004.01 A member and an item
+#### Scenario: JTR-004.02 The root
+### Requirement: JTR-005 The reader makes the tree from the bytes of a JSON document
+#### Scenario: JTR-005.01 A surrogate pair
+#### Scenario: JTR-005.02 White space around the document
+### Requirement: JTR-006 Input that is not valid UTF-8 or not valid JSON is a parse error
+#### Scenario: JTR-006.01 Invalid UTF-8
+#### Scenario: JTR-006.02 Text after the document
+#### Scenario: JTR-006.03 A number outside the grammar
+#### Scenario: JTR-006.04 A byte order mark
+### Requirement: JTR-007 An object with a duplicate key is a parse error
+#### Scenario: JTR-007.01 Two members with the same key
+#### Scenario: JTR-007.02 A key that an escape spells
+#### Scenario: JTR-007.03 The same key in two objects
+### Requirement: JTR-008 An escape of a lone surrogate is a parse error
+#### Scenario: JTR-008.01 A lone high surrogate
+#### Scenario: JTR-008.02 A lone low surrogate
+#### Scenario: JTR-008.03 A high surrogate with a wrong successor
+#### Scenario: JTR-008.04 A character between the two escapes
+### Requirement: JTR-009 Nesting over 1000 levels is a parse error that carries the limit property
+#### Scenario: JTR-009.01 Depth 1000
+#### Scenario: JTR-009.02 Depth 1001
+#### Scenario: JTR-009.03 Deep nesting of objects
+#### Scenario: JTR-009.04 Deep input with no closing brackets
+#### Scenario: JTR-009.05 A bracket that starts no array
+### Requirement: JTR-010 The reader reports the first fault of an input
+#### Scenario: JTR-010.01 A grammar fault before the nesting limit
+#### Scenario: JTR-010.02 A fault after the nesting limit
+#### Scenario: JTR-010.03 A duplicate key before the nesting limit
+### Requirement: MGN-001 Each manifest entry gives one exported Go type with its canonical name
+#### Scenario: MGN-001.01 Collision names come from the manifest
+#### Scenario: MGN-001.02 No type outside the manifest
+### Requirement: MGN-011 Go names of properties and enum values follow one fixed rule
+#### Scenario: MGN-011.01 Property keys
+#### Scenario: MGN-011.02 Enum value in upper case
+#### Scenario: MGN-011.03 Two values with one Go name
+### Requirement: MGN-002 An object entry is a struct with one field for each property
+#### Scenario: MGN-002.01 OSCAL property key
+#### Scenario: MGN-002.02 Optional string property
+#### Scenario: MGN-002.03 Document wrapper fields
+### Requirement: MGN-003 An enum entry is a named string type with a constant for each value
+#### Scenario: MGN-003.01 Constants of a closed enum
+#### Scenario: MGN-003.02 Open enum type holds an off-list value
+### Requirement: MGN-004 A union entry is an interface that only pointers to its branch types implement
+#### Scenario: MGN-004.01 Branches of a union
+#### Scenario: MGN-004.02 Document union
+### Requirement: MGN-005 A single-or-many entry records the form of its value
+#### Scenario: MGN-005.01 Fields of the single-or-many type
+### Requirement: MGN-006 Datetime and number fields can hold each value as text
+#### Scenario: MGN-006.01 Datetime field
+#### Scenario: MGN-006.02 Integer field
+### Requirement: MGN-007 The generator stops on an invalid naming manifest and writes nothing
+#### Scenario: MGN-007.01 Unsupported format version
+#### Scenario: MGN-007.02 Manifest that fails its JSON Schema
+#### Scenario: MGN-007.03 Manifest of another release
+### Requirement: MGN-012 The generator stops when the schema does not match the manifest
+#### Scenario: MGN-012.01 Schema of another release
+#### Scenario: MGN-012.02 Two unresolved pointers
+### Requirement: MGN-008 A manifest string goes into the code only as a name or an escaped literal
+#### Scenario: MGN-008.01 Enum value with a quote
+### Requirement: MGN-009 The committed generated code equals the generator output
+#### Scenario: MGN-009.01 Generated code edited by hand
+### Requirement: MGN-010 The package exports the OSCAL release
+#### Scenario: MGN-010.01 Release of the pinned artifact
+### Requirement: REL-001 A maintainer starts a release on main with a version
+#### Scenario: REL-001.01 A valid version gives the tag
+#### Scenario: REL-001.02 A dispatch on another branch stops
+#### Scenario: REL-001.03 A version with a leading v stops
+#### Scenario: REL-001.04 An existing tag stops
+### Requirement: REL-002 The release runs the full gate on the commit
+#### Scenario: REL-002.01 A failed test stops the release
+#### Scenario: REL-002.02 Stale generated code stops the release
+### Requirement: REL-003 The release tests the module zip that it publishes
+#### Scenario: REL-003.01 A test that needs a file outside the zip stops the release
+#### Scenario: REL-003.02 A changed zip stops the release
+### Requirement: REL-004 Only the release creates a release tag, after all checks pass
+#### Scenario: REL-004.01 The tag is on the tested commit
+#### Scenario: REL-004.02 A tag pushed by hand is rejected
+#### Scenario: REL-004.03 A release tag cannot be deleted
+### Requirement: REL-005 The release checks the module that the Go module proxy serves
+#### Scenario: REL-005.01 Equal hashes pass
+#### Scenario: REL-005.02 A different hash fails the release
+#### Scenario: REL-005.03 The proxy does not serve the version
+### Requirement: REL-006 The GitHub release holds the tested zip and its hashes
+#### Scenario: REL-006.01 SHA256SUMS checks the zip
+#### Scenario: REL-006.02 The attestation checks the zip
+#### Scenario: REL-006.03 The go.sum lines are the lines that go get writes
+### Requirement: REL-007 The README states the version policy and how to check a release
+#### Scenario: REL-007.01 A user checks a release with the README
+### Requirement: PRO-001 ResolveProfile resolves a profile to a catalog
+#### Scenario: PRO-001.01 A profile imports a catalog
+#### Scenario: PRO-001.02 The result is a copy
+#### Scenario: PRO-001.03 A wrapped read error
+#### Scenario: PRO-001.04 The context of the caller
+### Requirement: PRO-002 A missing argument is an error with no category
+#### Scenario: PRO-002.01 A nil resolver
+#### Scenario: PRO-002.02 A nil document
+### Requirement: PRO-003 The timestamp is the text of last-modified
+#### Scenario: PRO-003.01 A timestamp with no timezone
+#### Scenario: PRO-003.02 The text of the timestamp
+#### Scenario: PRO-003.03 The check of the base URI comes first
+### Requirement: PRO-004 An import gives the error of ResolveImport
+#### Scenario: PRO-004.01 A target that is not JSON
+#### Scenario: PRO-004.02 A cancelled context in an imported profile
+#### Scenario: PRO-004.03 A target that fails only the constraint manifest
+#### Scenario: PRO-004.04 A target that fails the schema
+#### Scenario: PRO-004.05 A context that is done
+#### Scenario: PRO-004.06 A target of another major version
+### Requirement: PRO-005 A profile of another major version gives the resolution error first
+#### Scenario: PRO-005.01 A profile of another major version with an import that is not JSON
+### Requirement: QRY-001 The engine compiles the segments and selectors that the manifest uses
+#### Scenario: QRY-001.01 The root alone
+#### Scenario: QRY-001.02 A name in double quotes
+#### Scenario: QRY-001.03 Blank space
+### Requirement: QRY-002 The engine compiles the filter expressions that the manifest uses
+#### Scenario: QRY-002.01 Precedence
+#### Scenario: QRY-002.02 Parentheses around a test
+#### Scenario: QRY-002.03 A comparison with the literal on the left
+#### Scenario: QRY-002.04 A negation before a call
+### Requirement: QRY-003 The engine gives a compile error for other text
+#### Scenario: QRY-003.01 Syntax that RFC 9535 defines and the engine does not compile
+#### Scenario: QRY-003.05 Text that RFC 9535 does not allow
+#### Scenario: QRY-003.06 A descendant segment in a filter
+#### Scenario: QRY-003.02 Text that is not a query
+#### Scenario: QRY-003.03 A pattern that is not an I-Regexp
+#### Scenario: QRY-003.04 The queries of the manifest
+### Requirement: QRY-004 A query selects the nodes that RFC 9535 defines
+#### Scenario: QRY-004.01 A name
+#### Scenario: QRY-004.02 An index
+#### Scenario: QRY-004.03 A wildcard
+#### Scenario: QRY-004.04 A name on a value that is not an object
+#### Scenario: QRY-004.05 A descendant segment
+#### Scenario: QRY-004.06 An existence test
+#### Scenario: QRY-004.07 A filter on the members of an object
+#### Scenario: QRY-004.08 A comparison
+#### Scenario: QRY-004.09 A negation and a disjunction
+#### Scenario: QRY-004.10 A match of the full string
+#### Scenario: QRY-004.11 An index on an object
+#### Scenario: QRY-004.12 A wildcard and a filter on a scalar
+#### Scenario: QRY-004.13 A filter after a descendant segment
+### Requirement: QRY-005 Each selected node carries its location
+#### Scenario: QRY-005.01 The root
+#### Scenario: QRY-005.02 Nested nodes
+### Requirement: QRY-006 Each node is selected once
+#### Scenario: QRY-006.01 Two descendant segments reach one node twice
+#### Scenario: QRY-006.02 Two queries select the same node
+#### Scenario: QRY-006.03 Two queries that name the same member
+### Requirement: QRY-007 One function orders two locations
+#### Scenario: QRY-007.01 Two equal locations
+#### Scenario: QRY-007.02 The query does not decide the order
+### Requirement: QRY-008 The work of a query is linear in the nodes that it reaches
+#### Scenario: QRY-008.01 Six descendant segments in a deep tree
+### Requirement: QRY-009 A query can select nodes as keys of a location table
+#### Scenario: QRY-009.01 Two queries select one node
+#### Scenario: QRY-009.02 The location of a key
+#### Scenario: QRY-009.03 The count of reads
+### Requirement: QRY-010 A keyed run can start at a node that has a key
+#### Scenario: QRY-010.01 Two runs select one node
+#### Scenario: QRY-010.02 The location of a key
+#### Scenario: QRY-010.03 A run from each of many nested nodes
+### Requirement: QRY-011 The table compares two keys as the function of QRY-007 compares locations
+#### Scenario: QRY-011.01 The same order as the function of QRY-007
+#### Scenario: QRY-011.02 No allocation at depth
+### Requirement: QRY-012 A union of queries gives the nodes of each query in one read
+#### Scenario: QRY-012.01 Each query gets its own nodes
+#### Scenario: QRY-012.02 One read for many queries
+#### Scenario: QRY-012.03 A tree with no root
+### Requirement: QRY-013 A selection can give values with no location
+#### Scenario: QRY-013.01 The same values with no location
+### Requirement: ROP-001 A Resolver function reads each target
+#### Scenario: ROP-001.01 A category value as the error
+#### Scenario: ROP-001.02 A wrapped read error
+#### Scenario: ROP-001.03 An error with no category
+#### Scenario: ROP-001.04 The context of the caller
+### Requirement: ROP-002 A location is a Normalized Path in the written document
+#### Scenario: ROP-002.01 A query that is not a Normalized Path
+#### Scenario: ROP-002.02 A location with no node
+### Requirement: ROP-003 ResolveImport resolves an import reference
+#### Scenario: ROP-003.01 A profile imports a catalog
+#### Scenario: ROP-003.02 The location of the import object
+#### Scenario: ROP-003.03 A base64 target with no base URI
+#### Scenario: ROP-003.04 The check of the base URI comes first
+### Requirement: ROP-004 ResolveDocumentLink resolves a document link
+#### Scenario: ROP-004.01 A leveraged authorization links a system security plan
+### Requirement: ROP-005 ResolveLink returns a copy of the resource
+#### Scenario: ROP-005.01 The result is a copy
+#### Scenario: ROP-005.02 An error gives the zero value
+### Requirement: ROP-006 A missing argument is an error with no category
+#### Scenario: ROP-006.01 A nil resolver
+#### Scenario: ROP-006.02 A nil document
+### Requirement: ROP-007 An href that is not a URI reference is a reference error
+#### Scenario: ROP-007.01 An href with a space
+### Requirement: ROP-008 The binding checks the eight algorithms of HashAlgorithm
+#### Scenario: ROP-008.01 A SHA3-512 hash that differs
+#### Scenario: ROP-008.02 An algorithm that the binding does not support
+#### Scenario: ROP-008.03 One of two hashes differs
+### Requirement: ROP-009 CheckRemoteConstraints checks the entries that read another document
+#### Scenario: ROP-009.01 A nil resolver
+#### Scenario: ROP-009.02 A reference that no document satisfies
+#### Scenario: ROP-009.03 A reference that the leveraged plan satisfies
+### Requirement: ROP-010 CheckRemoteConstraints checks the document against the schema
+#### Scenario: ROP-010.01 A document with a bad uuid
+### Requirement: ROP-011 CheckRemoteConstraints stops for the work limit and for a done context
+#### Scenario: ROP-011.01 A cancelled context in the non-strict mode
+#### Scenario: ROP-011.02 Work over the limit
+#### Scenario: ROP-011.03 A context that ends during the last call of the resolver
+### Requirement: ROP-012 An operation reads a YAML target only when the program imports oscal/v1/yaml
+#### Scenario: ROP-012.01 A YAML target with the import
+#### Scenario: ROP-012.02 A YAML rlink before a base64 object with the import
+#### Scenario: ROP-012.03 A YAML target that the YAML reader rejects
+#### Scenario: ROP-012.04 A YAML target without the import
+#### Scenario: ROP-012.05 Only a YAML rlink without the import
+#### Scenario: ROP-012.06 A program without the import links no YAML parser
+### Requirement: ROP-013 No failure of CheckRemoteConstraints carries a departure
+#### Scenario: ROP-013.01 A failure of a remote index entry
+### Requirement: RST-001 A test registers the scenarios that it proves in a fixed form
+#### Scenario: RST-001.01 A registered scenario
+#### Scenario: RST-001.02 A directive outside the doc comment of a test
+#### Scenario: RST-001.03 An identifier that is not a scenario
+#### Scenario: RST-001.04 A registered test that can skip
+#### Scenario: RST-001.05 A requirement identifier in a directive
+#### Scenario: RST-001.06 A directive in a file that go test does not build
+#### Scenario: RST-001.07 A directive with no identifier
+#### Scenario: RST-001.08 A function that is not a test signature
+### Requirement: RST-002 Three kinds of evidence count for a requirement
+#### Scenario: RST-002.01 A passing corpus case
+#### Scenario: RST-002.02 A skipped case
+#### Scenario: RST-002.03 A failed or expected case
+#### Scenario: RST-002.04 An operation entry
+### Requirement: RST-003 The status of a requirement derives from its evidence
+#### Scenario: RST-003.01 One item of evidence is sufficient
+#### Scenario: RST-003.02 A requirement with no evidence
+#### Scenario: RST-003.03 The reason names the skipped cases
+### Requirement: RST-004 go test fails when a status of the record differs from its derived status
+#### Scenario: RST-004.01 A stale not-implemented status
+#### Scenario: RST-004.02 A stale implemented status
+#### Scenario: RST-004.03 A record without a status for a requirement
+#### Scenario: RST-004.04 A record that agrees with the derivation
+### Requirement: RST-005 A command writes the derived statuses into the record
+#### Scenario: RST-005.01 The command refreshes the statuses
+#### Scenario: RST-005.02 The record after the command passes the check
+### Requirement: RST-006 A not-offered status of the record stays for a conditional requirement with no evidence
+#### Scenario: RST-006.01 A conditional requirement with no evidence
+#### Scenario: RST-006.02 A requirement that is not conditional
+#### Scenario: RST-006.03 A conditional requirement with evidence
+#### Scenario: RST-006.04 The command keeps a not-offered status
+#### Scenario: RST-006.05 A conditional requirement that the record does not mark
+### Requirement: SCC-001 The checked schema and the naming manifest are those of the pinned archive
+#### Scenario: SCC-001.01 The copies have the bytes of the archive
+#### Scenario: SCC-001.02 A copy that differs from its file
+### Requirement: SCC-002 An input with root keys of two document types gives a parse error with one entry at the root
+#### Scenario: SCC-002.01 Two root keys
+#### Scenario: SCC-002.02 The directive member is not a root key
+### Requirement: SCC-003 One entry stands for one fault
+#### Scenario: SCC-003.01 Two missing properties of one object
+#### Scenario: SCC-003.02 Two unknown properties of one object
+#### Scenario: SCC-003.03 A missing property and an unknown property
+#### Scenario: SCC-003.04 A value that breaks several rules
+#### Scenario: SCC-003.05 A value of an open enum that fails the base datatype
+#### Scenario: SCC-003.06 An array that the schema rejects
+#### Scenario: SCC-003.07 A document with many faults
+#### Scenario: SCC-003.08 The location of a rejected closed-enum value
+### Requirement: SCC-004 A union object that does not select one branch gives the failures of one branch
+#### Scenario: SCC-004.01 An object that holds the property of each branch
+#### Scenario: SCC-004.02 An object that holds no distinguishing property
+### Requirement: SCC-005 A single-or-many property gives the failures of the branch of its kind
+#### Scenario: SCC-005.01 One item with a fault
+#### Scenario: SCC-005.02 A list with a faulty item
+#### Scenario: SCC-005.03 A value of another kind
+### Requirement: SCC-006 An element is checked against the schema of its type
+#### Scenario: SCC-006.01 An off-list value of an open enum
+#### Scenario: SCC-006.02 A value outside a closed enum
+#### Scenario: SCC-006.03 A nested-union branch
+#### Scenario: SCC-006.04 A list with a faulty item
+#### Scenario: SCC-006.05 A root with no document type
+#### Scenario: SCC-006.06 A root with two document types
+#### Scenario: SCC-006.07 A document type
+### Requirement: SCC-007 An element that is not an object fails for an object type
+#### Scenario: SCC-007.01 A string for a union variant
+#### Scenario: SCC-007.02 A number for a document type
+#### Scenario: SCC-007.03 An array for an object type
+### Requirement: SCC-008 The departures of a schema fault come from a copy of the requirement index
+#### Scenario: SCC-008.01 The copy has the bytes of the archive
+#### Scenario: SCC-008.02 A copy that differs from its file
+### Requirement: SCC-009 Each rule of the check that departs from OSCAL names one requirement
+#### Scenario: SCC-009.01 A requirement that the copy of the index does not hold
+#### Scenario: SCC-009.02 A missing member of an object that the vendored schema also rejects
+#### Scenario: SCC-009.03 A missing member of an object that the vendored schema accepts
+### Requirement: PIN-001 The binding pins one spec artifact version by its content hash
+#### Scenario: PIN-001.01 Release from the pinned version
+### Requirement: PIN-002 The binding reads a file of the archive only from checked archive bytes
+#### Scenario: PIN-002.01 Matching archive
+#### Scenario: PIN-002.02 Archive with another hash
+#### Scenario: PIN-002.03 Moved release tag
+### Requirement: PIN-003 The traceability record repeats the pin and the archive URL
+#### Scenario: PIN-003.01 Record and source agree
+#### Scenario: PIN-003.02 Record with another hash
+#### Scenario: PIN-003.05 Record with another archive URL
+#### Scenario: PIN-003.06 Archive that is not an https URL
+### Requirement: YOP-001 Parse and ParseString read a document from YAML
+#### Scenario: YOP-001.01 Parse from bytes
+#### Scenario: YOP-001.02 Parse from text
+#### Scenario: YOP-001.03 A failure returns no document
+### Requirement: YOP-002 A fault of the YAML reader is a parse error with no entry
+#### Scenario: YOP-002.01 Two keys with the same text
+#### Scenario: YOP-002.02 Bytes that are not UTF-8
+#### Scenario: YOP-002.03 Alias inside its own anchored node
+### Requirement: YOP-003 ParseFile reads a YAML document from a path
+#### Scenario: YOP-003.01 An existing file
+#### Scenario: YOP-003.02 A path that does not exist
+#### Scenario: YOP-003.03 A path that is a directory
+### Requirement: YOP-004 A typed YAML parser returns its document wrapper
+#### Scenario: YOP-004.01 A document of another type
+#### Scenario: YOP-004.02 Each document type has a parser
+### Requirement: YOP-005 Serialize writes a document as YAML
+#### Scenario: YOP-005.01 The number form of a string
+#### Scenario: YOP-005.02 Parse then serialize
+#### Scenario: YOP-005.03 A nil document
+### Requirement: YOP-006 The limit yaml-alias-nodes stops alias expansion
+#### Scenario: YOP-006.01 Aliases that expand past the limit
+#### Scenario: YOP-006.02 Many aliases under the limit
+### Requirement: YOP-007 The limit json-depth applies to a YAML input
+#### Scenario: YOP-007.01 Nesting over the limit
+#### Scenario: YOP-007.02 Nesting over the limit through an alias
+### Requirement: YOP-008 The limit yaml-alias-bytes stops alias expansion by size
+#### Scenario: YOP-008.01 Aliases of one large scalar
+### Requirement: YOP-009 ParseReport, ParseReportString and ParseReportFile read YAML and return the constraint failures
+#### Scenario: YOP-009.01 A YAML catalog that fails only the constraint manifest
+#### Scenario: YOP-009.02 Report from YAML text
+#### Scenario: YOP-009.03 A fault of the YAML read
+#### Scenario: YOP-009.04 A path that does not exist
+#### Scenario: YOP-009.05 The YAML limits apply
+### Requirement: YOP-010 A typed YAML report form returns its document wrapper and the constraint failures
+#### Scenario: YOP-010.01 A document of another type
+#### Scenario: YOP-010.02 Each document type has a report form

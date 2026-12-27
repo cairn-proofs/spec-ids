@@ -1,0 +1,1283 @@
+# oscal-bindings-specs b0218c9
+### Requirement: BMB-001 Build a back-matter hash value
+#### Scenario: BMB-001.01 Build a hash with the default algorithm
+#### Scenario: BMB-001.02 Build a hash with an explicit algorithm string
+#### Scenario: BMB-001.03 Invalid algorithm reports a validation error
+#### Scenario: BMB-001.04 An algorithm that is not a named algorithm is accepted
+#### Scenario: BMB-001.05 A hash value with the wrong length
+### Requirement: BMB-002 Build a back-matter rlink value
+#### Scenario: BMB-002.01 Build an rlink with only a reference
+#### Scenario: BMB-002.02 Build an rlink with media type and hashes
+### Requirement: BMB-003 Build a back-matter resource value
+#### Scenario: BMB-003.01 Resource gets a generated identifier when none is given
+#### Scenario: BMB-003.02 Omitted optional inputs are absent
+#### Scenario: BMB-003.03 Invalid list item reports a validation error
+#### Scenario: BMB-003.04 A resource with two links to the same reference
+### Requirement: BMB-004 A key gives the resource identifier
+#### Scenario: BMB-004.01 A key gives the derived identifier
+#### Scenario: BMB-004.02 The other inputs do not change the identifier
+#### Scenario: BMB-004.03 The name is the UTF-8 bytes of the key
+#### Scenario: BMB-004.04 A key with an identifier reports a validation error
+#### Scenario: BMB-004.05 An empty key reports a validation error
+### Requirement: SRF-002 A binding-local operation adds no contract behavior
+#### Scenario: SRF-002.01 Language adaptation is binding-local
+#### Scenario: SRF-002.02 Input decision is not binding-local
+#### Scenario: SRF-002.03 Alternative behavior is not binding-local
+### Requirement: SRF-010 A binding-local requirement does not use a contract store prefix
+#### Scenario: SRF-010.01 Contract contract store prefix
+#### Scenario: SRF-010.02 Prefix of the binding
+### Requirement: SRF-001 A binding exposes only operations that a requirement defines
+#### Scenario: SRF-001.01 Operation that the contract defines
+#### Scenario: SRF-001.02 Operation with no requirement
+#### Scenario: SRF-001.03 Generated model type
+### Requirement: SRF-003 A binding records the requirement that covers each public operation
+#### Scenario: SRF-003.01 Contract operation is recorded
+#### Scenario: SRF-003.02 Binding-local operation is recorded
+#### Scenario: SRF-003.03 Members of a type are covered by the type
+#### Scenario: SRF-003.04 Public operation without an entry
+#### Scenario: SRF-003.05 Generated model type
+### Requirement: SRF-005 A binding-local operation that the contract defines conforms or is deprecated
+#### Scenario: SRF-005.01 Promoted operation conforms
+#### Scenario: SRF-005.02 Promoted operation that does not conform is deprecated
+### Requirement: SRF-015 The traceability record conforms to the traceability schema
+#### Scenario: SRF-015.01 Record without a pin is invalid
+#### Scenario: SRF-015.02 Record without a corpus result is valid
+#### Scenario: SRF-015.03 Record with an https URL is valid
+#### Scenario: SRF-015.04 Record with a file path is invalid
+### Requirement: SRF-016 Each requirement that a binding implements has a status in the record
+#### Scenario: SRF-016.01 Every binding requirement has a status
+#### Scenario: SRF-016.02 Requirement that the contract store implements has no status
+#### Scenario: SRF-016.03 Cited requirement is implemented
+#### Scenario: SRF-016.04 Conditional requirement that the binding does not offer
+#### Scenario: SRF-016.05 Requirement that is not conditional cannot be not offered
+#### Scenario: SRF-016.06 Binding that offers a feature gives its requirements a status of use
+#### Scenario: SRF-016.07 Binding that does not offer a feature gives its requirements not offered
+#### Scenario: SRF-016.08 Retired requirement is not in the index
+### Requirement: SRF-017 The badge text states the version, the implemented share and the pass share
+#### Scenario: SRF-017.01 Badge with both shares
+#### Scenario: SRF-017.02 Badge without a corpus result
+#### Scenario: SRF-017.03 Expected failures leave the pass share and stay visible
+#### Scenario: SRF-017.04 Rounding down
+#### Scenario: SRF-017.05 Record without statuses
+#### Scenario: SRF-017.06 Not-offered statuses leave the implemented share
+#### Scenario: SRF-017.07 Binding that offers no optional feature
+### Requirement: SRF-018 A binding shows the sticker only when it meets the sticker conditions
+#### Scenario: SRF-018.01 Expected failure is listed
+#### Scenario: SRF-018.02 Binding without a corpus result
+### Requirement: SRF-019 The corpus result names only cases of the pinned corpus
+#### Scenario: SRF-019.01 Count of another corpus
+#### Scenario: SRF-019.02 Identifier that is not a case
+#### Scenario: SRF-019.03 Case listed twice
+### Requirement: SRF-020 A binding that runs the shipped evaluator keeps its files unchanged and records them
+#### Scenario: SRF-020.01 Record names the copy
+#### Scenario: SRF-020.02 Member without a path is invalid
+#### Scenario: SRF-020.03 A copy that differs from the pinned directory
+### Requirement: SRF-023 A Go binding requires the evaluator module at the pinned version
+#### Scenario: SRF-023.01 Record names the module version
+#### Scenario: SRF-023.02 A Go member with a path is invalid
+#### Scenario: SRF-023.03 A Go member without a version is invalid
+#### Scenario: SRF-023.04 A version of another release
+#### Scenario: SRF-023.05 A replace directive for the module
+#### Scenario: SRF-023.06 A go.sum without the hashes
+### Requirement: SRF-024 A Go binding keeps no other source of the evaluator module
+#### Scenario: SRF-024.01 A workspace file makes the binding not conform
+#### Scenario: SRF-024.02 A vendored module makes the binding not conform
+### Requirement: SRF-022 A binding publishes only artifacts that its own release pipeline built and checked
+#### Scenario: SRF-022.01 Package that a developer machine built
+#### Scenario: SRF-022.02 Conformance run with an unexpected failure
+#### Scenario: SRF-022.05 Run that did not cover the corpus
+#### Scenario: SRF-022.03 Consumer checks a published artifact
+#### Scenario: SRF-022.04 Registry without signatures
+### Requirement: CLI-001 A command-line validator validates each file with a parse operation
+#### Scenario: CLI-001.01 Valid JSON file
+#### Scenario: CLI-001.02 YAML file in a binding without YAML
+#### Scenario: CLI-001.03 File that fails a constraint
+### Requirement: CLI-002 The command-line validator is not a public operation
+#### Scenario: CLI-002.01 Record of a binding with a validator
+#### Scenario: CLI-002.02 Exported entry-point function
+### Requirement: CLI-003 The exit status of the command-line validator
+#### Scenario: CLI-003.01 Each file is valid
+#### Scenario: CLI-003.02 One file is not valid
+#### Scenario: CLI-003.03 Missing file and a file that is not valid
+#### Scenario: CLI-003.04 No file
+#### Scenario: CLI-003.05 Directory
+#### Scenario: CLI-003.06 Unknown option
+### Requirement: CLI-004 The option `--json` prints a report of the files that are not valid
+#### Scenario: CLI-004.01 Each file is valid
+#### Scenario: CLI-004.02 One file is not valid
+#### Scenario: CLI-004.03 Parse error without structured entries
+#### Scenario: CLI-004.04 Missing file
+#### Scenario: CLI-004.05 Option after the file arguments
+### Requirement: CLI-005 Each failure of the report holds one structured entry
+#### Scenario: CLI-005.01 Schema failure
+#### Scenario: CLI-005.02 Constraint failure
+### Requirement: CLI-008 Each failure object of the report holds the departure of its entry
+#### Scenario: CLI-008.01 Schema failure with a departure
+#### Scenario: CLI-008.02 Schema failure without a departure
+### Requirement: CLI-006 A binding can add options to the command-line validator
+#### Scenario: CLI-006.01 Help option of the binding
+### Requirement: CLI-007 Each file object of the report states a limit and an incomplete list
+#### Scenario: CLI-007.01 File over a limit
+#### Scenario: CLI-007.02 List of entries stopped at a limit
+#### Scenario: CLI-007.03 Complete list
+### Requirement: CNS-006 A query of the manifest selects the nodes that RFC 9535 defines
+#### Scenario: CNS-006.01 Two queries select the same node
+### Requirement: CNS-007 Each query of an entry selects nodes from its own input
+#### Scenario: CNS-007.02 Element context queries of a type
+### Requirement: CNS-024 The location of a node says when two selections are the same node
+#### Scenario: CNS-024.01 A node that two context nodes select
+### Requirement: CNS-026 Locations are in a fixed order
+#### Scenario: CNS-026.01 Two index segments
+#### Scenario: CNS-026.02 Two names
+#### Scenario: CNS-026.03 Two names outside the Basic Multilingual Plane
+#### Scenario: CNS-026.04 A location that is a prefix
+### Requirement: CNS-023 The context nodes of a list of items are those of each item
+#### Scenario: CNS-023.01 A list of items
+#### Scenario: CNS-023.02 A failure in the second item of a list
+### Requirement: CNS-008 An allowed-values entry checks the value against its applicable set
+#### Scenario: CNS-008.01 A value that another entry of the set lists
+#### Scenario: CNS-008.02 A value that no entry of the set lists
+### Requirement: CNS-025 An allowed-values entry compares values character for character
+#### Scenario: CNS-025.01 A value that differs from a listed value only in case
+### Requirement: CNS-010 A matches entry checks the full value against its pattern
+#### Scenario: CNS-010.01 A hash value with the wrong length
+### Requirement: CNS-011 A has-cardinality entry counts the target nodes of each context node
+#### Scenario: CNS-011.01 No target node
+### Requirement: CNS-012 A key is the list of the values of the key fields
+#### Scenario: CNS-012.01 A key field that selects nothing
+#### Scenario: CNS-012.02 A key field with a prefix
+### Requirement: CNS-013 An is-unique entry fails for target nodes with the same key
+#### Scenario: CNS-013.01 Three nodes with the same key
+### Requirement: CNS-014 An index holds the keys of each index entry with the same name
+#### Scenario: CNS-014.01 Two parties with the same identifier
+#### Scenario: CNS-014.03 Two nodes in different members of an object
+#### Scenario: CNS-014.04 A node inside an earlier node
+### Requirement: CNS-027 The remote queries of a partial index select its document links and remote nodes
+#### Scenario: CNS-027.01 The link queries of the system security plan entry
+#### Scenario: CNS-027.02 The target queries of the system security plan entry
+### Requirement: CNS-015 An index-has-key entry fails for a key that is not in the index
+#### Scenario: CNS-015.01 A reference to a party that does not exist
+#### Scenario: CNS-015.02 A reference into a leveraged system
+#### Scenario: CNS-015.03 A reference into a leveraged system with the remote keys
+### Requirement: CNS-028 Check the entries that read another document
+#### Scenario: CNS-028.01 A reference that the leveraged SSP satisfies
+#### Scenario: CNS-028.02 A reference that no document satisfies
+#### Scenario: CNS-028.03 A document with no document link
+#### Scenario: CNS-028.04 A document link that two entries with different index names select
+### Requirement: CNS-029 A remote node adds a key and gives no other result
+#### Scenario: CNS-029.01 A local node with the key of a remote node
+#### Scenario: CNS-029.02 A leveraged SSP with a leveraged SSP
+### Requirement: CNS-030 An unresolved document link gives no failure, or an error in strict mode
+#### Scenario: CNS-030.01 A target that the resolver does not find
+#### Scenario: CNS-030.02 A target that the resolver does not find, in strict mode
+#### Scenario: CNS-030.03 A target of another document type
+#### Scenario: CNS-030.04 A relative base URI
+#### Scenario: CNS-030.05 One document link resolves and one does not
+#### Scenario: CNS-030.06 Two document links that do not resolve, in strict mode
+### Requirement: CNS-016 An expect entry fails for a target node that its test does not select
+#### Scenario: CNS-016.01 A deprecated flag
+### Requirement: CNS-017 A document meets the manifest when no entry fails for it
+#### Scenario: CNS-017.01 A document with one failure
+#### Scenario: CNS-017.02 A document with no failure
+#### Scenario: CNS-017.03 A target node of two context nodes
+### Requirement: CNS-018 An element meets the manifest when no entry that it can decide fails
+#### Scenario: CNS-018.01 A reference in an element
+#### Scenario: CNS-018.02 A hash element with the wrong length
+#### Scenario: CNS-018.03 A property name that a parent entry allows
+#### Scenario: CNS-018.04 Two components with the same identifier in a system implementation
+#### Scenario: CNS-018.05 A depends-on link to no component in a system implementation
+### Requirement: STO-001 The shared spec artifact uses Semantic Versioning for its own compatibility
+#### Scenario: STO-001.01 Renamed canonical type is a break
+#### Scenario: STO-001.02 Corpus fixture fix is a fix
+#### Scenario: STO-001.03 Stricter parse rule or changed error category is a break
+#### Scenario: STO-001.04 Addition to the contract is an addition
+#### Scenario: STO-001.05 Prose clarification is a fix
+#### Scenario: STO-001.06 Pre-release label fails the version check
+### Requirement: STO-002 The OSCAL release is recorded as Semantic Versioning build metadata
+#### Scenario: STO-002.01 OSCAL release appears as build metadata
+#### Scenario: STO-002.02 Compatible OSCAL release is an addition
+#### Scenario: STO-002.03 New OSCAL major version is a break
+#### Scenario: STO-002.04 Build metadata does not change precedence
+### Requirement: STO-003 Dependencies run from bindings to the contract store, never back
+#### Scenario: STO-003.01 A corpus case carries no binding-specific data
+#### Scenario: STO-003.02 Contract contract store content links no individual binding issue
+#### Scenario: STO-003.03 A listed implementation links only its repository and tracker
+### Requirement: STO-125 Each release of the spec artifact is a tagged archive
+#### Scenario: STO-125.01 The release tag names the version
+#### Scenario: STO-125.02 A tag that differs from the version makes no release
+### Requirement: STO-004 The version is the latest release or one step above it
+#### Scenario: STO-004.01 One step above the latest release passes
+#### Scenario: STO-004.02 The latest release passes
+#### Scenario: STO-004.03 Two steps above the latest release fail
+#### Scenario: STO-004.04 A version below the latest release fails
+#### Scenario: STO-004.05 The latest version with other build metadata fails
+#### Scenario: STO-004.06 A release for another OSCAL release is the latest release
+#### Scenario: STO-004.07 No release on the main branch fails the check
+### Requirement: STO-005 The valid corpus uses each listed key pair
+#### Scenario: STO-005.01 A listed key pair that no valid document uses fails the check
+### Requirement: STO-006 The contract store vendors the metaschema of each vendored OSCAL release
+#### Scenario: STO-006.01 A changed module fails the contract store checks
+#### Scenario: STO-006.02 The spec artifact holds the metaschema
+### Requirement: STO-092 The departure ledger records each departure from OSCAL
+#### Scenario: STO-092.01 An entry without a reason
+#### Scenario: STO-092.02 An entry with an unknown member
+### Requirement: STO-093 The kind of an entry says how the contract departs
+#### Scenario: STO-093.01 An unknown kind
+### Requirement: STO-094 Each ledger entry holds the members of a departure
+#### Scenario: STO-094.01 Two entries with the same identifier
+#### Scenario: STO-094.02 A choice between sources that follows no source
+#### Scenario: STO-094.03 A release that the store does not vendor
+### Requirement: STO-095 Each ledger entry names its upstream report or the reason that it has none
+#### Scenario: STO-095.01 A link to another repository
+#### Scenario: STO-095.02 No upstream report and no reason
+#### Scenario: STO-095.03 A discussion of the metaschema repository
+### Requirement: STO-096 The identifier of a ledger entry is permanent
+#### Scenario: STO-096.01 A removed entry
+#### Scenario: STO-096.02 A changed status
+### Requirement: STO-007 A constraint that cannot work as written is defective
+#### Scenario: STO-007.01 A target that selects nothing
+#### Scenario: STO-007.02 A failure for an excluded node
+#### Scenario: STO-007.03 A has-cardinality constraint that no document meets
+### Requirement: STO-089 An index-has-key constraint whose key keeps the fragment prefix is defective
+#### Scenario: STO-089.01 A depends-on link with a fragment reference
+#### Scenario: STO-089.02 A key field that removes the fragment prefix
+### Requirement: STO-008 The departure ledger names each defective constraint with its issue
+#### Scenario: STO-008.01 An item that identifies no constraint
+#### Scenario: STO-008.02 Each item holds its issue
+#### Scenario: STO-008.03 An excluded constraint without an upstream issue
+### Requirement: STO-090 The departure ledger names each corrected constraint with its issue
+#### Scenario: STO-090.01 An item that the list excluded also names
+#### Scenario: STO-090.02 An item with no key field to correct
+#### Scenario: STO-090.03 A corrected constraint that no item names
+#### Scenario: STO-090.04 An item for a constraint that the contract does not correct
+#### Scenario: STO-090.05 An item of an entry with a metaschema issue
+#### Scenario: STO-090.06 A corrected constraint that cannot fail
+### Requirement: STO-091 The manifest entry of a corrected constraint removes the fragment prefix
+#### Scenario: STO-091.01 A depends-on link to a component that exists
+#### Scenario: STO-091.02 A depends-on link to a component that does not exist
+#### Scenario: STO-091.03 A uses-service link to a service that exists
+#### Scenario: STO-091.04 A uses-service link to a service that does not exist
+#### Scenario: STO-091.05 A link without the fragment prefix
+### Requirement: STO-097 A constraint item states the effect of a departure on one constraint
+#### Scenario: STO-097.01 A constraint that a stricter requirement makes unable to fail
+#### Scenario: STO-097.02 A constraint that the JSON Schema makes unable to fail
+### Requirement: STO-098 No two constraint items name the same constraint
+#### Scenario: STO-098.01 A constraint in the ledger and in the exclusion list
+#### Scenario: STO-098.02 A constraint in two ledger entries
+### Requirement: STO-099 Each source of a ledger entry that the store holds resolves
+#### Scenario: STO-099.01 A JSON pointer that does not resolve
+#### Scenario: STO-099.02 A definition that no module holds
+#### Scenario: STO-099.03 A source that the store does not hold
+### Requirement: STO-009 The contract store publishes a constraint manifest for each release
+#### Scenario: STO-009.01 An edit by hand fails the contract store checks
+#### Scenario: STO-009.02 The manifest conforms to its JSON Schema
+#### Scenario: STO-009.03 A retired entry has no effect
+### Requirement: STO-010 The manifest holds each constraint that can decide validity
+#### Scenario: STO-010.01 A warning is not in the manifest
+#### Scenario: STO-010.02 An excluded constraint is not in the manifest
+### Requirement: STO-011 An entry is reportable unless it cannot fail
+#### Scenario: STO-011.01 An open entry is not reportable
+#### Scenario: STO-011.02 A test that the schema makes always true
+#### Scenario: STO-011.03 A pattern that a stricter requirement makes unable to fail
+### Requirement: STO-012 The contract store checks the queries against a reference evaluator
+#### Scenario: STO-012.01 A query that selects too many nodes
+### Requirement: STO-013 The contract store checks the failures of the manifest against the reference evaluator
+#### Scenario: STO-013.01 A pattern that the generation writes wrong
+### Requirement: STO-107 The manifest entry of a date constraint accepts a leap day from 1904 to 1996 and each offset up to 14 hours
+#### Scenario: STO-107.01 A published date on a leap day of 1996
+#### Scenario: STO-107.02 A release date on 29 February of a year that is not a leap year
+#### Scenario: STO-107.03 A release date with the offset -02:30
+#### Scenario: STO-107.04 A published date with the offset +14:30
+### Requirement: STO-126 The closed prop-name lists of a component allow the names that its other constraints test
+#### Scenario: STO-126.01 An implementation point with an allowed value
+#### Scenario: STO-126.02 An implementation point with another value
+#### Scenario: STO-126.03 A physical location of a defined component that does not exist
+#### Scenario: STO-126.04 An inherited UUID of a defined component that is not a UUID
+#### Scenario: STO-126.05 A physical location of a system component that exists
+### Requirement: STO-111 The manifest entry of a constraint that an open departure names holds it
+#### Scenario: STO-111.01 A corrected constraint
+#### Scenario: STO-111.02 An item with a kind and two constraints with one id
+#### Scenario: STO-111.03 An item without a kind and two constraints with one id
+#### Scenario: STO-111.04 A constraint that an ended entry names
+#### Scenario: STO-111.05 A constraint that only the exclusion list names
+#### Scenario: STO-111.06 A constraint item that a later change adds
+#### Scenario: STO-111.07 Two corrected items for an id that two constraints share
+### Requirement: STO-014 The corpus has a failing case for each reportable entry
+#### Scenario: STO-014.01 A reportable entry without a case
+#### Scenario: STO-014.02 A valid corpus document that fails an entry
+#### Scenario: STO-014.03 A failure at another location
+### Requirement: STO-112 Each corpus parse case states the departure of each failure
+#### Scenario: STO-112.01 A schema fault without its departure
+#### Scenario: STO-112.02 A departure for a value that the vendored schema also rejects
+#### Scenario: STO-112.03 A constraint failure without its departure
+#### Scenario: STO-112.04 A ledger entry that a later change adds
+### Requirement: STO-117 The document register has one entry for each written document
+#### Scenario: STO-117.01 A document without an entry
+#### Scenario: STO-117.02 An entry of a removed document
+#### Scenario: STO-117.03 An entry of a generated document
+#### Scenario: STO-117.04 A README file is not a document
+### Requirement: STO-118 Each entry of the document register meets the rules of its origin
+#### Scenario: STO-118.01 A copy without a source
+#### Scenario: STO-118.02 A source without a copy
+#### Scenario: STO-118.03 An extract that does not state what was removed
+#### Scenario: STO-118.04 An invalid document without a fault
+#### Scenario: STO-118.05 An invalid element without a fault
+#### Scenario: STO-118.06 A valid document with a fault
+### Requirement: STO-119 The contract store generates the corpus index
+#### Scenario: STO-119.01 A new case without a new index
+#### Scenario: STO-119.02 An index edit by hand
+#### Scenario: STO-119.03 A document that only a resolver table names
+#### Scenario: STO-119.04 A copy
+#### Scenario: STO-119.05 A generated document
+### Requirement: STO-120 The corpus index states the limits of the corpus
+#### Scenario: STO-120.01 A limit of the register
+#### Scenario: STO-120.02 A larger document
+### Requirement: STO-015 A type is identified by JSON pointers into the complete schema
+#### Scenario: STO-015.01 Definition identified by its definition pointer
+#### Scenario: STO-015.02 A site with an escape
+### Requirement: STO-122 The contract store checks the names of each naming manifest
+#### Scenario: STO-122.01 Name with a non-identifier character fails
+#### Scenario: STO-122.02 Duplicate name fails
+#### Scenario: STO-122.03 Name with a final newline fails
+#### Scenario: STO-122.04 Reference to a missing entry fails
+#### Scenario: STO-122.05 Manifest without a format version fails
+### Requirement: STO-123 The contract store checks the format version, the release and the schema hash of each naming manifest
+#### Scenario: STO-123.01 Unknown format version fails
+#### Scenario: STO-123.02 Manifest of another OSCAL release fails
+#### Scenario: STO-123.03 Manifest of another schema fails
+### Requirement: STO-124 The contract store checks read the format version of a naming manifest first
+#### Scenario: STO-124.01 The checks state the unsupported format version
+#### Scenario: STO-124.02 Format version is the first check
+### Requirement: STO-021 The contract store publishes a JSON Schema for each manifest file
+#### Scenario: STO-021.01 Nonconforming manifest fails the contract store checks
+#### Scenario: STO-021.03 Distinguishing property that is not a key fails the contract store checks
+#### Scenario: STO-021.04 Schema file name with a path fails the contract store checks
+#### Scenario: STO-021.05 Unknown member fails the contract store checks
+#### Scenario: STO-021.06 Constraint exclusions file without format fails the contract store checks
+### Requirement: STO-023 The override data is the only hand-edited naming input
+#### Scenario: STO-023.03 A name change is an override edit
+### Requirement: STO-024 Each override resolves and has an effect
+#### Scenario: STO-024.01 Override with an unknown pointer fails
+#### Scenario: STO-024.02 Unused override fails
+#### Scenario: STO-024.03 Explicit merge with an unknown pointer fails
+### Requirement: STO-025 The manifest is generated from fixed inputs and is reproducible
+#### Scenario: STO-025.01 Hand edit of the manifest fails the check
+#### Scenario: STO-025.02 Generation is reproducible
+#### Scenario: STO-025.03 Edit of a previous release manifest fails the check
+### Requirement: STO-026 The generation checks the manifest of the previous release before use
+#### Scenario: STO-026.01 Previous manifest with a wrong schema hash
+### Requirement: STO-027 Published names stay the same in later releases
+#### Scenario: STO-027.01 Existing type keeps its name
+#### Scenario: STO-027.02 New clashing definition is qualified
+### Requirement: STO-028 The generation reports each dropped name
+#### Scenario: STO-028.01 Dropped name is reported
+#### Scenario: STO-028.02 Each dropped name is reported
+### Requirement: STO-029 A changed released name needs a breaking version increment
+#### Scenario: STO-029.01 Rename without a breaking increment fails
+#### Scenario: STO-029.02 Added type passes without a breaking increment
+#### Scenario: STO-029.04 Permitted rename is listed
+#### Scenario: STO-029.05 Highest precedence tag is the latest release
+### Requirement: STO-031 The name check fails when it cannot read the release tags
+#### Scenario: STO-031.01 Unreadable tags fail the check
+#### Scenario: STO-031.02 No released manifest
+### Requirement: STO-032 Canonical type names derive from OSCAL name scopes, not from generator ordinals
+#### Scenario: STO-032.02 Schema reorder does not change names
+### Requirement: STO-033 Each place in the schema has a local name
+#### Scenario: STO-033.01 Local name of a definition
+#### Scenario: STO-033.02 Local name of a list item
+### Requirement: STO-034 A definition is named from its local name
+#### Scenario: STO-034.01 Local name maps to PascalCase
+### Requirement: STO-035 The root schema is named OscalDocument
+#### Scenario: STO-035.01 Root schema name
+### Requirement: STO-037 Document wrapper names derive from each wrapper's single body field
+#### Scenario: STO-037.01 Wrapper named from its body field
+#### Scenario: STO-037.02 Schema directive field is excluded from derivation
+#### Scenario: STO-037.03 The eight wrapper names
+### Requirement: STO-038 Definitions that share a local name across modules get module-prefixed names
+#### Scenario: STO-038.01 Colliding short names get namespace-qualified names
+#### Scenario: STO-038.03 A definition that clashes only with an inline type keeps its local name
+### Requirement: STO-039 Union branches are named from the union and the property that only the branch has
+#### Scenario: STO-039.01 Numbered variant gets a meaningful name
+#### Scenario: STO-039.02 Branch named from its distinguishing property
+#### Scenario: STO-039.03 Union named from its place
+#### Scenario: STO-039.04 Variant records its distinguishing property when the branch defines it as optional
+### Requirement: STO-043 Inline types are named from the canonical name of their parent and their own local name
+#### Scenario: STO-043.01 Inline object named from its parent
+#### Scenario: STO-043.02 Two inline types with the same local name stay distinct
+#### Scenario: STO-043.03 Nested inline type uses the canonical name of its parent
+#### Scenario: STO-043.04 Inline type in a union branch uses the name of the union
+#### Scenario: STO-043.05 Override name of a parent carries down
+#### Scenario: STO-043.06 List items use the singular local name
+### Requirement: STO-044 Each enum site is a named type, marked open or closed
+#### Scenario: STO-044.02 Closed enum gets a type
+#### Scenario: STO-044.03 Open enum is marked open
+### Requirement: STO-045 An enum is named from its owner type and its property
+#### Scenario: STO-045.01 Enum named from owner and property
+#### Scenario: STO-045.02 Enum held directly by a definition
+#### Scenario: STO-045.03 Enums of an inline owner share its canonical name
+#### Scenario: STO-045.04 Enums with the same owner local name stay distinct
+#### Scenario: STO-045.05 Enum in a list property uses the singular name
+### Requirement: STO-046 A property that holds one item or a list of items is a single-or-many type
+#### Scenario: STO-046.01 One-or-list property is a single-or-many type
+### Requirement: STO-048 Each pointer of an entry resolves and belongs to that entry only
+#### Scenario: STO-048.01 Merged type holds every place
+#### Scenario: STO-048.02 Unresolvable pointer is invalid
+#### Scenario: STO-048.03 Scalar definition with an enum has an entry
+#### Scenario: STO-048.04 Scalar definition without an enum has no entry
+### Requirement: STO-049 Types deduplicate only for union-branch copies and explicit merges
+#### Scenario: STO-049.01 A shared type referenced by many document types yields one canonical type
+#### Scenario: STO-049.02 Same name but different structure is not deduplicated
+#### Scenario: STO-049.03 Copies in union branches merge
+#### Scenario: STO-049.04 Equal enum values at unrelated places do not merge
+#### Scenario: STO-049.05 Identical places merge
+### Requirement: STO-041 Derivation guards abort and name each failure
+#### Scenario: STO-041.01 Ambiguous wrapper aborts
+#### Scenario: STO-041.02 Wrapper count mismatch aborts
+#### Scenario: STO-041.03 Uncovered collisions are all reported
+#### Scenario: STO-041.04 Missing singular name aborts
+#### Scenario: STO-041.05 Branch without a distinguishing property aborts
+#### Scenario: STO-041.06 Merge of different structures aborts
+#### Scenario: STO-041.07 Each missing singular name is reported
+### Requirement: STO-061 The ledger says who implements the requirements of each capability
+#### Scenario: STO-061.01 Prefix entry without the flag fails
+#### Scenario: STO-061.02 New capability needs the flag
+### Requirement: STO-053 The contract store publishes a requirement index
+#### Scenario: STO-053.01 Index entry of a requirement
+#### Scenario: STO-053.02 Stale index fails the contract store checks
+#### Scenario: STO-053.03 Retired requirement has no entry
+#### Scenario: STO-053.04 Spec artifact holds the index
+#### Scenario: STO-053.05 Requirement that a binding implements has an entry
+#### Scenario: STO-053.06 Requirement that the contract store implements has no entry
+### Requirement: STO-087 The requirement index marks each conditional requirement
+#### Scenario: STO-087.01 Listed requirement is marked
+#### Scenario: STO-087.02 Requirement that is not listed has no marker
+#### Scenario: STO-087.03 Listed identifier that the index does not hold fails
+### Requirement: STO-110 The requirement index names the open departures of each requirement
+#### Scenario: STO-110.01 A requirement that one open entry names
+#### Scenario: STO-110.02 A requirement that two open entries name
+#### Scenario: STO-110.03 A requirement that only an ended entry names
+#### Scenario: STO-110.04 A ledger edit without a new index
+#### Scenario: STO-110.05 A ledger entry that a later change adds
+### Requirement: STO-100 Each requirement of the index has a classification
+#### Scenario: STO-100.01 A requirement without a value
+#### Scenario: STO-100.02 An identifier that the index does not hold
+#### Scenario: STO-100.03 The spec artifact does not hold the classification
+### Requirement: STO-101 Each requirement that OSCAL defines has a Source line
+#### Scenario: STO-101.01 A requirement without a Source line
+#### Scenario: STO-101.02 A listed requirement that has a Source line
+#### Scenario: STO-101.03 A requirement outside OSCAL
+### Requirement: STO-102 The list of requirements without a Source line does not get longer
+#### Scenario: STO-102.01 A new requirement on the list
+#### Scenario: STO-102.02 A shorter list
+### Requirement: STO-103 An open ledger entry names only requirements that OSCAL defines
+#### Scenario: STO-103.01 A requirement that the index does not hold
+#### Scenario: STO-103.02 A requirement with the value false
+#### Scenario: STO-103.03 An ended entry
+### Requirement: STO-104 The contract store generates the departure report from the ledger
+#### Scenario: STO-104.01 A ledger edit without a new report
+#### Scenario: STO-104.02 A report edit by hand
+#### Scenario: STO-104.03 The spec artifact does not hold the report
+#### Scenario: STO-104.04 The JSON report describes itself
+### Requirement: STO-121 The departure report starts with an introduction
+#### Scenario: STO-121.01 A kind with another definition
+### Requirement: STO-105 The departure report has an introduction, a summary, three indexes and the entries
+#### Scenario: STO-105.01 An entry of two capabilities
+#### Scenario: STO-105.02 A retired entry
+#### Scenario: STO-105.03 A choice between sources
+### Requirement: STO-106 The draft release notes list the changed departures
+#### Scenario: STO-106.01 A new entry and a changed status
+#### Scenario: STO-106.02 No change
+#### Scenario: STO-106.03 A shallow clone
+### Requirement: STO-054 The contract store publishes a JSON Schema for the traceability record
+#### Scenario: STO-054.01 Entry with both kinds of identifier is invalid
+#### Scenario: STO-054.02 Scenario identifier is invalid
+#### Scenario: STO-054.03 Spec artifact holds the JSON Schema
+### Requirement: STO-055 The spec artifact holds the binding templates
+#### Scenario: STO-055.01 Spec artifact holds the templates
+#### Scenario: STO-055.02 Stale binding checker fails the contract store checks
+#### Scenario: STO-055.03 Binding checker needs no installed package
+#### Scenario: STO-055.04 Archive with another hash fails the hook
+#### Scenario: STO-055.05 Agent guide cites an unknown contract store identifier
+#### Scenario: STO-055.06 Hook of a binding with no ledger needs no OpenSpec
+#### Scenario: STO-055.07 Hook of a binding with a ledger runs OpenSpec
+### Requirement: STO-056 The binding checker applies the identifier rules to the specs of a binding
+#### Scenario: STO-056.01 Contract contract store prefix in the ledger of a binding fails
+#### Scenario: STO-056.02 Citation of a contract store identifier resolves
+#### Scenario: STO-056.03 Citation of an unknown contract store identifier fails
+#### Scenario: STO-056.04 Identifier rule of the contract store applies to a binding
+#### Scenario: STO-056.05 Citation of a requirement that the contract store implements fails
+#### Scenario: STO-056.06 Binding with no ledger gets no identifier check
+### Requirement: STO-057 The binding checker checks the traceability record
+#### Scenario: STO-057.01 Record that does not conform fails
+#### Scenario: STO-057.02 Retired contract identifier fails
+#### Scenario: STO-057.03 Unknown binding-local identifier fails
+#### Scenario: STO-057.04 Operation name in two entries fails
+#### Scenario: STO-057.05 Valid record passes
+### Requirement: STO-059 The manifest selects nodes with RFC 9535 queries
+#### Scenario: STO-059.01 A pattern that is not an I-Regexp fails the contract store checks
+#### Scenario: STO-059.02 Each query of the committed manifest meets RFC 9535
+### Requirement: STO-068 Each entry of the constraint manifest holds three groups of queries
+#### Scenario: STO-068.01 The property entry has no element context queries for the type property
+#### Scenario: STO-068.02 An entry without target queries fails the manifest JSON Schema
+#### Scenario: STO-068.03 A target in another document
+#### Scenario: STO-068.04 The element context queries of a single-or-many type
+#### Scenario: STO-068.05 A target query that selects the array fails the contract store checks
+#### Scenario: STO-068.06 A key field of an is-unique constraint that can select several values
+### Requirement: STO-127 An allowed-values or index entry has element context queries only for a type that holds what it reads
+#### Scenario: STO-127.01 The entries of the component identifiers of a system implementation
+#### Scenario: STO-127.02 A reference to a role that the element type cannot hold
+#### Scenario: STO-127.03 The entries of a partial index
+### Requirement: STO-069 A partial index entry holds the queries of its remote part
+#### Scenario: STO-069.01 The system security plan entry holds the remote queries
+#### Scenario: STO-069.02 A partial entry without the member fails the manifest JSON Schema
+#### Scenario: STO-069.03 An index with a part in another document
+### Requirement: STO-108 The traceability record names the path of the conformance report
+#### Scenario: STO-108.01 Record without the member
+#### Scenario: STO-108.02 Record names another report path
+#### Scenario: STO-108.03 Other file name is invalid
+#### Scenario: STO-108.04 Path outside the repository is invalid
+#### Scenario: STO-108.05 Symbolic link out of the repository fails
+#### Scenario: STO-108.06 Path in the version control directory is invalid
+#### Scenario: STO-108.07 Path with a line break is invalid
+### Requirement: STO-109 The conformance report restates the claims of the record
+#### Scenario: STO-109.01 Report states the pin
+#### Scenario: STO-109.02 Requirement links to its text at the tag of the pinned version
+#### Scenario: STO-109.03 Requirements are grouped by status
+#### Scenario: STO-109.04 Report states the corpus result
+#### Scenario: STO-109.05 Record without a corpus result
+#### Scenario: STO-109.06 Report states its limit and links to the contract store
+#### Scenario: STO-109.07 Empty group says so
+### Requirement: STO-062 The contract store publishes one README sticker for bindings
+#### Scenario: STO-062.01 Spec artifact holds the sticker file
+#### Scenario: STO-062.02 Sticker file holds one badge that reads the record
+#### Scenario: STO-062.03 Badge links to the conformance report
+### Requirement: STO-063 The binding checker writes the derived members of the record
+#### Scenario: STO-063.01 Write regenerates the badge
+#### Scenario: STO-063.02 Results set the corpus member
+#### Scenario: STO-063.03 Other members are unchanged
+#### Scenario: STO-063.04 Write creates the report at the default path
+#### Scenario: STO-063.05 Write uses the report path of the record
+### Requirement: STO-064 The binding checker checks the derived members of the record
+#### Scenario: STO-064.01 Stale badge fails
+#### Scenario: STO-064.02 Corpus count of another corpus fails
+#### Scenario: STO-064.03 Identifier that is not a case fails
+#### Scenario: STO-064.04 Missing status fails
+#### Scenario: STO-064.05 Not-offered status of a requirement that is not conditional fails
+#### Scenario: STO-064.06 Missing report fails
+#### Scenario: STO-064.07 Stale report fails
+#### Scenario: STO-064.08 Report with other line endings passes
+### Requirement: STO-078 The hook and the install script read the archive file from the caller
+#### Scenario: STO-078.01 Hook reads an archive outside the repository
+#### Scenario: STO-078.02 No named file fails the hook
+#### Scenario: STO-078.03 The argument has precedence over the variable
+#### Scenario: STO-078.04 Pin move edits one file
+### Requirement: STO-079 The hook and the install script verify the archive file by its sha256
+#### Scenario: STO-079.01 Archive with another hash changes no file
+#### Scenario: STO-079.02 First install with another hash changes no file
+#### Scenario: STO-079.03 The sha256 argument fails when the record holds a pin
+### Requirement: STO-080 The install script writes the record, the archive URL and the badge
+#### Scenario: STO-080.01 First install writes the record
+#### Scenario: STO-080.02 Install script refreshes the badge
+#### Scenario: STO-080.03 Install script moves a record of format 1
+#### Scenario: STO-080.04 Install script writes the release asset URL
+#### Scenario: STO-080.05 Pin move rewrites the URL
+### Requirement: STO-081 The hook names the release asset for an archive with another hash
+#### Scenario: STO-081.01 Stale archive file names the release asset
+### Requirement: STO-082 The install script rewrites only the contract store block of AGENTS.md
+#### Scenario: STO-082.01 New AGENTS.md holds the block only
+#### Scenario: STO-082.02 Text outside the block stays
+#### Scenario: STO-082.03 Start line without an end line fails
+#### Scenario: STO-082.04 Two start lines fail
+#### Scenario: STO-082.05 File with no marker line gets the block at the end
+### Requirement: STO-084 The install script writes only the files that the contract owns by default
+#### Scenario: STO-084.01 Default install writes no OpenSpec file
+#### Scenario: STO-084.02 Install keeps the config of the binding
+### Requirement: STO-085 The option --openspec writes the ledger and the scaffold config of a binding
+#### Scenario: STO-085.01 First install writes the scaffold config
+#### Scenario: STO-085.02 Existing files of the binding stay
+#### Scenario: STO-085.03 Config that names another store id
+### Requirement: STO-086 The option --openspec registers the pinned archive as an OpenSpec store
+#### Scenario: STO-086.01 Install registers the store of the pinned archive
+#### Scenario: STO-086.02 Second install with the same archive passes
+#### Scenario: STO-086.03 Directory of another kind fails
+#### Scenario: STO-086.04 Store id registered at another path fails
+### Requirement: STO-066 The spec artifact holds the specs of the capabilities that a binding implements
+#### Scenario: STO-066.01 Spec artifact holds the spec of a binding capability
+#### Scenario: STO-066.02 Spec artifact holds no spec of a contract store capability
+#### Scenario: STO-066.03 Spec of a new binding capability must be in the archive
+### Requirement: STO-067 No file of the spec artifact cites a requirement that the contract store implements
+#### Scenario: STO-067.01 Binding spec cites a requirement of the contract store
+#### Scenario: STO-067.02 Shipped document links to the contract store spec
+#### Scenario: STO-067.03 Corpus case names a scenario of the contract store
+#### Scenario: STO-067.04 Shipped file names the path of the contract store spec
+### Requirement: STO-070 The contract store checks the Dafny files
+#### Scenario: STO-070.01 A Dafny file with an assume statement
+#### Scenario: STO-070.02 A proof that Dafny rejects
+### Requirement: STO-072 The spec artifact holds the verified constraint evaluator for each language
+#### Scenario: STO-072.01 Spec artifact holds one directory for each language
+#### Scenario: STO-072.02 A JavaScript copy at another path works
+#### Scenario: STO-072.03 A Python copy at another path works
+#### Scenario: STO-072.04 A Go copy in a module builds
+#### Scenario: STO-072.05 The Go module names no binding
+### Requirement: STO-073 The contract store generates the evaluator from the Dafny source with a pinned toolchain
+#### Scenario: STO-073.01 A contributor edits a shipped file
+#### Scenario: STO-073.02 The source changes and the evaluator does not
+#### Scenario: STO-073.03 A contributor adds a file
+### Requirement: STO-113 Each edit of the translation changes packaging or the document names it
+#### Scenario: STO-113.01 A code edit that the document does not name
+#### Scenario: STO-113.02 The document names an identifier that is not a code edit
+#### Scenario: STO-113.03 An edit with an unknown identifier
+#### Scenario: STO-113.04 A listed edit that the generation did not apply
+### Requirement: STO-114 The contract store publishes the Go evaluator as a module of each release
+#### Scenario: STO-114.01 A module equal to the archive passes
+#### Scenario: STO-114.02 A file that differs fails
+#### Scenario: STO-114.03 A missing tag fails
+#### Scenario: STO-114.04 A tag on another commit fails
+#### Scenario: STO-114.05 The LICENSE that Go adds passes
+#### Scenario: STO-114.06 A release without the module
+### Requirement: STO-074 Each shipped evaluator gives the expected failures of the corpus
+#### Scenario: STO-074.01 A failure at the wrong location
+#### Scenario: STO-074.02 An evaluator that gives the expected failures
+#### Scenario: STO-074.03 A runner that skips a case
+#### Scenario: STO-074.04 An evaluator that omits a has-cardinality failure
+#### Scenario: STO-074.05 An evaluator that gives an is-unique failure at the first node with a key
+#### Scenario: STO-074.06 An evaluator that gives an index failure at the first node with a key
+#### Scenario: STO-074.07 An evaluator that omits an index-has-key failure
+#### Scenario: STO-074.08 An evaluator that omits an expect failure
+#### Scenario: STO-074.09 An evaluator that omits a matches failure
+### Requirement: STO-077 The contract store checks the matches entries that the evaluator rejects
+#### Scenario: STO-077.01 The checker rejects an entry that the document does not name
+#### Scenario: STO-077.02 The document names an entry that the checker accepts
+#### Scenario: STO-077.03 A shipped evaluator rejects an entry that the document does not name
+### Requirement: STO-075 Each shipped evaluator checks a large document within a time limit
+#### Scenario: STO-075.01 An evaluator that is too slow
+#### Scenario: STO-075.02 An evaluator that misses a known failure
+### Requirement: STO-076 The binding checker checks the copy of the evaluator of a binding
+#### Scenario: STO-076.01 An identical copy passes
+#### Scenario: STO-076.02 An edited file fails
+#### Scenario: STO-076.03 An extra file fails
+#### Scenario: STO-076.04 A record without the member
+#### Scenario: STO-076.05 A path outside the repository fails
+### Requirement: STO-115 The binding checker checks the Go module that a binding records
+#### Scenario: STO-115.01 A Go record at the pinned version passes
+#### Scenario: STO-115.02 A version of another release fails
+#### Scenario: STO-115.03 A go.mod without the requirement fails
+#### Scenario: STO-115.04 A replace directive fails
+#### Scenario: STO-115.05 A go.sum without the hashes fails
+### Requirement: STO-116 The binding checker fails another source of the Go module
+#### Scenario: STO-116.01 A go.work file fails
+#### Scenario: STO-116.02 A vendored module fails
+#### Scenario: STO-116.03 A vendor directory without the module passes
+### Requirement: STO-088 The contract store publishes its tenets in the README and in the OpenSpec config
+#### Scenario: STO-088.01 Same text with other line breaks passes
+#### Scenario: STO-088.02 Changed tenet fails
+#### Scenario: STO-088.03 Missing section fails
+### Requirement: FAC-001 A uniform facade wraps any document type
+#### Scenario: FAC-001.01 Facade wraps a parsed document
+#### Scenario: FAC-001.03 Metadata is read uniformly
+#### Scenario: FAC-001.04 Identifier and version are read uniformly
+### Requirement: FAC-003 The facade can be built from text, bytes, or a file
+#### Scenario: FAC-003.01 Build the facade from bytes
+#### Scenario: FAC-003.02 Build the facade from a file
+### Requirement: FAC-004 The assessment-period accessor is restricted to Assessment Plan and Assessment Results
+#### Scenario: FAC-004.04 Wrong document type reports an access error
+### Requirement: FAC-005 The assessment period of an Assessment Plan aggregates task timing
+#### Scenario: FAC-005.01 Assessment Plan period aggregates task timing
+#### Scenario: FAC-005.02 No calendar dates returns empty bounds
+#### Scenario: FAC-005.03 On-date is both start and end
+### Requirement: FAC-006 The assessment period of Assessment Results aggregates result dates
+#### Scenario: FAC-006.01 Assessment Results period aggregates result dates
+#### Scenario: FAC-006.02 A result with no end gives an empty end
+#### Scenario: FAC-006.03 A result with no end gives an empty end wherever it is
+### Requirement: FAC-007 The bounds of the assessment period are datetime values ordered by instant
+#### Scenario: FAC-007.01 Bounds are ordered by instant across offsets
+#### Scenario: FAC-007.02 An equal instant gives the first value in document order
+#### Scenario: FAC-007.03 The seventh fraction digit orders the bounds
+### Requirement: PRS-001 Parse an OSCAL document from text or bytes
+#### Scenario: PRS-001.01 Parse from text
+#### Scenario: PRS-001.02 Parse from bytes
+#### Scenario: PRS-001.03 Invalid encoding is a parse error
+#### Scenario: PRS-001.04 Input that is not valid JSON is a parse error
+### Requirement: PRS-020 A JSON object has no two members with the same key
+#### Scenario: PRS-020.01 Two members with the same key
+#### Scenario: PRS-020.02 Keys that differ only in an escape
+#### Scenario: PRS-020.03 The validity check of a duplicate key
+### Requirement: PRS-023 A JSON string has no lone surrogate escape
+#### Scenario: PRS-023.01 A lone high surrogate escape
+#### Scenario: PRS-023.02 A lone low surrogate escape
+#### Scenario: PRS-023.03 A surrogate pair
+#### Scenario: PRS-023.04 The validity check of a lone surrogate escape
+### Requirement: PRS-002 Parse an OSCAL document from a file path
+#### Scenario: PRS-002.01 Parse an existing file
+#### Scenario: PRS-002.02 Missing file reports not-found
+#### Scenario: PRS-002.03 Not-found is not a parse error
+### Requirement: PRS-003 Typed parsers return the matching document type or report a type mismatch
+#### Scenario: PRS-003.01 Typed parser returns its type
+#### Scenario: PRS-003.02 Typed parser rejects the wrong type
+### Requirement: PRS-028 A date pattern accepts a leap day from 1904 to 1996 and each offset up to 14 hours
+#### Scenario: PRS-028.01 A date-time on a leap day of 1996
+#### Scenario: PRS-028.02 A date on a leap day of 1996
+#### Scenario: PRS-028.03 A date-time on 29 February of a year that is not a leap year
+#### Scenario: PRS-028.04 A date with a two-digit year
+#### Scenario: PRS-028.05 A date on a leap day of 1904
+#### Scenario: PRS-028.06 A date on 29 February of a year that is not a leap year
+#### Scenario: PRS-028.07 A date on 29 February of 1900
+#### Scenario: PRS-028.08 A date-time on 29 February of 2100
+#### Scenario: PRS-028.09 A date-time with the offset -02:30
+#### Scenario: PRS-028.10 A date with the offset +13:45
+#### Scenario: PRS-028.11 A date-time with the offset -14:00
+#### Scenario: PRS-028.12 A date-time with the offset +14:30
+#### Scenario: PRS-028.13 A leap day of 1996 with the offset -02:30
+### Requirement: PRS-004 Input that does not conform to the schema is a parse error
+#### Scenario: PRS-004.01 Unknown field at the top level is rejected
+#### Scenario: PRS-004.02 Unknown nested field is rejected
+### Requirement: PRS-032 An object holds each flag that the metaschema requires
+#### Scenario: PRS-032.01 A party without a uuid
+#### Scenario: PRS-032.02 A party without a type
+#### Scenario: PRS-032.03 A parameter without an id
+#### Scenario: PRS-032.04 An import without an href
+#### Scenario: PRS-032.05 A set-parameter without a param-id
+#### Scenario: PRS-032.06 An assessment subject without a type
+#### Scenario: PRS-032.07 Element validation of a parameter without an id
+### Requirement: PRS-007 A pattern gives the same result in each regex engine
+#### Scenario: PRS-007.01 Pattern constraint is preserved across engines
+#### Scenario: PRS-007.03 Engine that needs a Unicode flag
+#### Scenario: PRS-007.04 A leading character that is not XML Schema white space
+#### Scenario: PRS-007.05 A line separator inside a value
+#### Scenario: PRS-007.06 A carriage return inside a value
+### Requirement: PRS-008 Parsing keeps the instant, the offset and the fraction digits of a datetime
+#### Scenario: PRS-008.02 A datetime keeps seven fraction digits
+### Requirement: PRS-009 Parsing keeps a value of an open enum that is not in the enum
+#### Scenario: PRS-009.02 Off-list value of an open enum is accepted
+### Requirement: PRS-010 A binding can limit the resources that a parse uses
+#### Scenario: PRS-010.01 Valid input over a documented size limit
+#### Scenario: PRS-010.02 Nesting over a documented depth limit
+#### Scenario: PRS-010.03 Alias expansion over a documented limit
+#### Scenario: PRS-010.04 No undocumented limit
+### Requirement: PRS-006 Schema validation failures carry structured error detail
+#### Scenario: PRS-006.01 Validation failure lists failing locations
+### Requirement: PRS-012 A parse error carries each entry or 100 entries or more
+#### Scenario: PRS-012.01 Document with 101 failing locations
+#### Scenario: PRS-012.02 Short list from a limit
+#### Scenario: PRS-012.03 Byte limit on an invalid document
+#### Scenario: PRS-012.04 Failures over a documented entry limit
+#### Scenario: PRS-012.05 Failures within the entry limit
+#### Scenario: PRS-012.06 Failures at the entry limit
+### Requirement: PRS-013 The root key selects the document type of the parse failures
+#### Scenario: PRS-013.01 One fault gives one entry
+#### Scenario: PRS-013.02 An object with no root key
+### Requirement: PRS-014 A distinguishing property selects the nested-union branch of parse failures
+#### Scenario: PRS-014.01 Invalid closed enum in a selected parameter branch
+#### Scenario: PRS-014.02 Group without a distinguishing property
+### Requirement: PRS-021 A fault of the schema has the location of its failing node
+#### Scenario: PRS-021.01 A value that the schema rejects
+#### Scenario: PRS-021.02 A member that the schema does not define
+#### Scenario: PRS-021.03 A required member that is absent
+#### Scenario: PRS-021.04 A value that fails two keywords
+### Requirement: PRS-022 Each fault of the selected failures gives one structured entry
+#### Scenario: PRS-022.01 Two faults of one object
+### Requirement: PRS-015 A constraint failure is a parse failure that names its constraint
+#### Scenario: PRS-015.01 A document that fails one constraint
+#### Scenario: PRS-015.02 A document that fails the schema
+#### Scenario: PRS-015.03 The validity check of a document that fails a constraint
+#### Scenario: PRS-015.04 The location of a constraint failure
+### Requirement: PRS-029 A constraint failure carries the departure of its manifest entry
+#### Scenario: PRS-029.01 A failure of a manifest entry with a departure
+#### Scenario: PRS-029.02 A failure of a manifest entry without a departure
+#### Scenario: PRS-029.03 A value that the pattern of the constraint as written also rejects
+### Requirement: PRS-030 A schema fault of a rule that departs from OSCAL carries its departure
+#### Scenario: PRS-030.01 A date-time with a two-digit year
+#### Scenario: PRS-030.02 A reference with a space
+#### Scenario: PRS-030.03 A requirement without departures
+#### Scenario: PRS-030.04 A value that the vendored schema also rejects
+#### Scenario: PRS-030.05 Three faults of one catalog
+#### Scenario: PRS-030.06 Two requirements with other departures
+#### Scenario: PRS-030.07 One requirement with two departures
+#### Scenario: PRS-030.08 A carriage return that the XSD reading rejects
+### Requirement: PRS-016 The patterns of the schema decide a value, not its format keyword
+#### Scenario: PRS-016.01 A value that the pattern accepts and a format check rejects
+#### Scenario: PRS-016.02 A date-time value that the pattern rejects
+#### Scenario: PRS-016.03 A datatype fault and a constraint fault
+### Requirement: PRS-019 A date-time value matches the grammar of RFC 3339
+#### Scenario: PRS-019.01 A date-time with a two-digit year
+### Requirement: PRS-017 A URI value matches the grammar of RFC 3986
+#### Scenario: PRS-017.01 A reference with a space
+#### Scenario: PRS-017.02 A reference with an invalid escape
+#### Scenario: PRS-017.03 A reference with an unclosed host bracket
+#### Scenario: PRS-017.04 A reference with a trailing space
+#### Scenario: PRS-017.05 A reference with a control character
+#### Scenario: PRS-017.06 A URI with a space
+#### Scenario: PRS-017.07 A valid reference is accepted and kept
+#### Scenario: PRS-017.08 Element validation rejects a reference with a space
+#### Scenario: PRS-017.09 A builder rejects a reference with a space
+#### Scenario: PRS-017.10 A reference with a non-ASCII character
+#### Scenario: PRS-017.11 A reference with a backslash
+#### Scenario: PRS-017.12 A reference with a trailing line feed
+#### Scenario: PRS-017.13 A URI with nothing after the scheme
+### Requirement: PRS-018 An email address holds no control character
+#### Scenario: PRS-018.01 An address with a control character
+#### Scenario: PRS-018.02 An address with international characters
+#### Scenario: PRS-018.03 An address with the delete character
+### Requirement: PRS-033 A base64 value is a valid encoding of RFC 4648
+#### Scenario: PRS-033.01 A base64 value without its padding
+#### Scenario: PRS-033.02 A base64 value with pad bits that are not zero
+#### Scenario: PRS-033.03 A valid base64 value
+### Requirement: PRS-025 The declared version and its major number
+#### Scenario: PRS-025.01 The major number of a value
+#### Scenario: PRS-025.02 A value with no major number
+#### Scenario: PRS-025.03 The declared version of a document with revisions
+### Requirement: PRS-026 A document of another OSCAL major version is a parse error
+#### Scenario: PRS-026.01 Another major version
+#### Scenario: PRS-026.02 Other major numbers
+#### Scenario: PRS-026.03 The same major number
+#### Scenario: PRS-026.04 No major number
+#### Scenario: PRS-026.05 The validity check of another major version
+#### Scenario: PRS-026.06 A revision of another major version
+#### Scenario: PRS-026.07 The validity check of no major number
+### Requirement: PRS-027 A parse error carries the version property of another release
+#### Scenario: PRS-027.01 A document of another major version
+#### Scenario: PRS-027.02 A document of an earlier release that fails the schema
+#### Scenario: PRS-027.03 A document of the active release
+#### Scenario: PRS-027.04 An input that is not JSON
+#### Scenario: PRS-027.05 A document with no declared version
+#### Scenario: PRS-027.06 A parse error that identifies a limit
+### Requirement: PRS-031 A report form of a parse operation returns the document and its constraint failures
+#### Scenario: PRS-031.01 A document that fails only the constraint manifest
+#### Scenario: PRS-031.02 A failure of a manifest entry with a departure
+#### Scenario: PRS-031.03 A conformant document
+#### Scenario: PRS-031.04 Report from bytes
+#### Scenario: PRS-031.05 Report from a file path
+#### Scenario: PRS-031.06 Missing file reports not-found
+#### Scenario: PRS-031.07 A document that fails the schema
+#### Scenario: PRS-031.08 Input that is not JSON
+#### Scenario: PRS-031.09 A document of another major version
+#### Scenario: PRS-031.10 Typed report form returns its type
+#### Scenario: PRS-031.11 Typed report form rejects the wrong type
+#### Scenario: PRS-031.12 An entry limit that applies only to the parse operation
+#### Scenario: PRS-031.13 The returned document holds the content of the input
+### Requirement: ELV-001 Validate a standalone element against a named type
+#### Scenario: ELV-001.01 Valid element returns a valid result
+#### Scenario: ELV-001.02 Invalid element returns failures
+### Requirement: ELV-002 Element-type names are kebab-case and derived from the type names
+#### Scenario: ELV-002.01 Supported types are listed
+#### Scenario: ELV-002.02 A canonical type name maps to its kebab-case element type
+### Requirement: ELV-003 An unknown element type is reported, not silently accepted
+#### Scenario: ELV-003.01 Unknown element type is rejected
+### Requirement: ELV-004 A binding can limit the resources that element validation uses
+#### Scenario: ELV-004.01 Failures over a documented failure limit
+#### Scenario: ELV-004.02 Element over a documented depth limit
+#### Scenario: ELV-004.03 No undocumented limit
+### Requirement: ELV-005 Element validation applies the constraints that the element can decide
+#### Scenario: ELV-005.01 A hash with the wrong length
+#### Scenario: ELV-005.02 A reference that the element cannot decide
+#### Scenario: ELV-005.03 The location of a failure of an element
+#### Scenario: ELV-005.04 The location of a failure in a list element
+### Requirement: ELV-006 The location of a schema failure of an element is the location of the failing node
+#### Scenario: ELV-006.01 A value that the schema rejects
+#### Scenario: ELV-006.02 A required member that is absent
+#### Scenario: ELV-006.03 An array with too few items
+#### Scenario: ELV-006.04 A failure in a selected nested-union branch
+### Requirement: ERR-001 Error situations map to a fixed taxonomy
+#### Scenario: ERR-001.08 Same category in each surfacing style
+### Requirement: ERR-002 A non-raising validity check is available
+#### Scenario: ERR-002.01 Valid document returns true
+#### Scenario: ERR-002.02 Invalid document returns false without raising
+#### Scenario: ERR-002.03 Valid document over a documented limit returns false
+### Requirement: ERR-017 A structured entry of a parse error can carry a departure
+#### Scenario: ERR-017.01 A failure that the vendored schema also gives carries no departure
+#### Scenario: ERR-017.02 A failure of a rule with a departure
+### Requirement: ERR-009 Error categories form a tree
+#### Scenario: ERR-009.01 An error in a subcategory is also in its parent
+#### Scenario: ERR-009.02 An error in a parent is not in its subcategory
+#### Scenario: ERR-009.03 A reference error is not a parse error
+#### Scenario: ERR-009.04 An integrity error is not a parse error
+#### Scenario: ERR-009.05 A resolution error is not a parse error or a reference error
+### Requirement: ERR-010 An error can carry portable properties
+#### Scenario: ERR-010.01 Same property test in each surfacing style
+#### Scenario: ERR-010.02 An error within each limit carries no limit property
+### Requirement: ERR-011 An element over a documented limit is a limit-exceeded error
+#### Scenario: ERR-011.01 Element over a documented depth limit maps to limit-exceeded
+#### Scenario: ERR-011.02 Limit-exceeded is not a parse error
+### Requirement: ERR-012 A path that cannot be read is a read error
+#### Scenario: ERR-012.01 Directory maps to read error
+#### Scenario: ERR-012.02 File without read permission maps to read error
+#### Scenario: ERR-012.03 Read error is not a parse error or a not-found error
+### Requirement: ERR-013 Invalid input to a back-matter builder is a builder error
+#### Scenario: ERR-013.01 Invalid hash algorithm maps to builder error
+#### Scenario: ERR-013.02 Builder error is not a parse error
+### Requirement: GEN-005 A binding gives each type the canonical name that the manifest records
+#### Scenario: GEN-005.01 Two bindings agree on a collision name
+### Requirement: GEN-006 Scalar root wrappers collapse to plain aliased types
+#### Scenario: GEN-006.01 Scalar wrapper becomes a constrained value
+#### Scenario: GEN-006.02 Preserved wrappers stay wrappers
+### Requirement: PRR-001 Resolve a profile to a catalog
+#### Scenario: PRR-001.01 A profile resolves
+#### Scenario: PRR-001.02 A catalog input
+#### Scenario: PRR-001.03 A relative base URI
+### Requirement: PRR-002 The resolved catalog is schema-valid
+#### Scenario: PRR-002.01 Two controls with one id
+#### Scenario: PRR-002.02 A set-parameter that gives a schema-invalid param
+#### Scenario: PRR-002.03 An invalid object that the import excludes
+### Requirement: PRR-003 Each import resolves as REF-010 states
+#### Scenario: PRR-003.01 A catalog import
+#### Scenario: PRR-003.02 A profile imports a profile
+#### Scenario: PRR-003.03 A target that fails the constraint manifest
+### Requirement: PRR-042 A tracked URI of the chain
+#### Scenario: PRR-042.01 A profile imports itself
+#### Scenario: PRR-042.02 A tracked URI from an rlink
+#### Scenario: PRR-042.03 A chain that comes back
+### Requirement: PRR-040 A profile that the chain already holds
+#### Scenario: PRR-040.01 The same profile from another URI
+#### Scenario: PRR-040.02 An embedded profile
+#### Scenario: PRR-040.03 One catalog in two imports
+### Requirement: PRR-005 include-all includes each control and group
+#### Scenario: PRR-005.01 Each control and each group with a control
+### Requirement: PRR-006 with-ids includes the named controls
+#### Scenario: PRR-006.01 A control with the id
+### Requirement: PRR-007 matching selects controls by glob
+#### Scenario: PRR-007.01 A glob pattern
+#### Scenario: PRR-007.02 No pattern
+#### Scenario: PRR-007.03 One character
+### Requirement: PRR-008 with-child-controls
+#### Scenario: PRR-008.01 Descendants included
+#### Scenario: PRR-008.02 No with-child-controls
+#### Scenario: PRR-008.03 A child that is not included
+### Requirement: PRR-009 exclude-controls
+#### Scenario: PRR-009.01 Exclusion wins
+#### Scenario: PRR-009.02 An excluded child keeps its parent
+### Requirement: PRR-010 The selections of one import are cumulative
+#### Scenario: PRR-010.01 Two inclusions of one control
+#### Scenario: PRR-010.02 Two imports of one catalog
+#### Scenario: PRR-010.03 An ancestor of an included control
+### Requirement: PRR-011 A loose param
+#### Scenario: PRR-011.01 A loose param of an imported catalog
+#### Scenario: PRR-011.02 Two loose params with one id
+#### Scenario: PRR-011.03 A param of a group
+#### Scenario: PRR-011.04 A param of a discarded group
+### Requirement: PRR-012 keep is the combination rule
+#### Scenario: PRR-012.01 Two imports hold one control
+#### Scenario: PRR-012.02 A combine object
+### Requirement: PRR-013 flat structuring
+#### Scenario: PRR-013.01 A grouped catalog becomes flat
+#### Scenario: PRR-013.02 A nested control stays nested
+### Requirement: PRR-014 as-is structuring
+#### Scenario: PRR-014.01 Groups stay
+#### Scenario: PRR-014.02 A control moves up
+#### Scenario: PRR-014.03 as-is false
+#### Scenario: PRR-014.04 A group with no included control
+#### Scenario: PRR-014.05 An empty subgroup
+#### Scenario: PRR-014.06 A subgroup that is kept
+### Requirement: PRR-044 Two groups with one id
+#### Scenario: PRR-044.01 One group in two imports
+### Requirement: PRR-015 custom groups
+#### Scenario: PRR-015.01 A custom group
+### Requirement: PRR-032 A custom group with an included group
+#### Scenario: PRR-032.01 The title of the included group
+#### Scenario: PRR-032.02 The props of the two groups
+#### Scenario: PRR-032.03 Two included groups with the id
+### Requirement: PRR-016 insert-controls
+#### Scenario: PRR-016.01 A selection with no match
+#### Scenario: PRR-016.02 A selected child has no ancestor
+### Requirement: PRR-047 A selected control in custom
+#### Scenario: PRR-047.01 A selected parent and child
+#### Scenario: PRR-047.02 Two insert-controls select one control
+### Requirement: PRR-033 The order of insert-controls
+#### Scenario: PRR-033.01 Ascending order
+#### Scenario: PRR-033.02 Code point order
+#### Scenario: PRR-033.03 Ascending order across imports
+#### Scenario: PRR-033.04 A character above U+FFFF
+#### Scenario: PRR-033.05 Nested controls in ascending order
+#### Scenario: PRR-033.06 Equal identifiers in descending order
+### Requirement: PRR-017 No merge directive gives keep and flat
+#### Scenario: PRR-017.01 No merge
+### Requirement: PRR-045 Document order
+#### Scenario: PRR-045.01 A loose param before a control param
+### Requirement: PRR-018 set-parameter finds its target
+#### Scenario: PRR-018.01 A param of a control
+#### Scenario: PRR-018.02 No param with the id
+#### Scenario: PRR-018.03 Two params with one id
+### Requirement: PRR-019 set-parameter changes the target
+#### Scenario: PRR-019.01 A value replaces the values
+#### Scenario: PRR-019.02 A prop with the same uuid
+#### Scenario: PRR-019.03 Links add
+### Requirement: PRR-020 An alter targets an included control
+#### Scenario: PRR-020.01 An included control
+#### Scenario: PRR-020.02 No included control with the id
+#### Scenario: PRR-020.03 Two controls with one id
+#### Scenario: PRR-020.04 An alter of a nested control
+### Requirement: PRR-021 An add without by-id applies to the control
+#### Scenario: PRR-021.01 Starting
+#### Scenario: PRR-021.02 No position
+#### Scenario: PRR-021.03 Before
+#### Scenario: PRR-021.04 A part at the start
+### Requirement: PRR-023 An add with by-id applies to one object
+#### Scenario: PRR-023.01 Inside the target
+#### Scenario: PRR-023.02 No object with the id
+#### Scenario: PRR-023.03 Two objects with one id
+#### Scenario: PRR-023.04 A nested control
+### Requirement: PRR-034 The arrays of an explicit add
+#### Scenario: PRR-034.01 A prop at the start of a part
+### Requirement: PRR-048 An explicit add before or after the target
+#### Scenario: PRR-048.01 After the target
+#### Scenario: PRR-048.02 A prop after a part
+### Requirement: PRR-052 The title of an explicit add
+#### Scenario: PRR-052.01 A title inside a part
+#### Scenario: PRR-052.02 A title for a param
+#### Scenario: PRR-052.03 A title after a part
+### Requirement: PRR-049 The criteria of a remove
+#### Scenario: PRR-049.01 The default namespace
+#### Scenario: PRR-049.02 Two criteria
+### Requirement: PRR-025 remove
+#### Scenario: PRR-025.01 All props
+#### Scenario: PRR-025.02 No criterion
+#### Scenario: PRR-025.03 A nested control
+#### Scenario: PRR-025.04 A param of a control
+### Requirement: PRR-039 The order of alters
+#### Scenario: PRR-039.01 A remove before an add
+### Requirement: PRR-051 set-parameters apply before alters
+#### Scenario: PRR-051.01 A param that an alter adds
+#### Scenario: PRR-051.02 A remove of a prop that a set-parameter adds
+### Requirement: PRR-026 The uuid of the result
+#### Scenario: PRR-026.01 The same resolution gives the same uuid
+#### Scenario: PRR-026.02 The timestamp changes the uuid
+#### Scenario: PRR-026.03 Other content gives another uuid
+#### Scenario: PRR-026.04 The uuid of a small catalog
+### Requirement: PRR-027 The oscal-version of the result
+#### Scenario: PRR-027.01 The most recent minor version
+#### Scenario: PRR-027.02 A version that is more recent than the binding
+#### Scenario: PRR-027.03 A later patch version
+#### Scenario: PRR-027.04 A version that is not numeric
+#### Scenario: PRR-027.05 No comparable value
+#### Scenario: PRR-027.06 A leading zero
+#### Scenario: PRR-027.07 Numeric order
+### Requirement: PRR-041 A major version that differs
+#### Scenario: PRR-041.01 Another major version
+#### Scenario: PRR-041.02 An imported document of another major version
+#### Scenario: PRR-041.03 A value that is not comparable
+#### Scenario: PRR-041.04 An imported document that fails the schema
+#### Scenario: PRR-041.05 An imported document that a limit stops
+#### Scenario: PRR-041.06 An imported document that is not well-formed YAML
+#### Scenario: PRR-041.07 An imported YAML document of another major version
+### Requirement: PRR-035 The source-profile link and prop
+#### Scenario: PRR-035.01 A base URI
+#### Scenario: PRR-035.02 No base URI
+### Requirement: PRR-036 Roles and parties with keep always
+#### Scenario: PRR-036.01 A role with keep always
+### Requirement: PRR-028 The metadata of the result
+#### Scenario: PRR-028.01 The members of the metadata
+### Requirement: PRR-029 Back-matter
+#### Scenario: PRR-029.01 The order of the resources
+#### Scenario: PRR-029.02 A resource with the same uuid
+#### Scenario: PRR-029.03 A resource with keep always
+#### Scenario: PRR-029.04 Both resources with keep always
+#### Scenario: PRR-029.05 A replaced resource keeps its position
+### Requirement: PRR-038 A reference
+#### Scenario: PRR-038.01 An insert marker keeps a loose param
+#### Scenario: PRR-038.02 A reference in a removed object
+#### Scenario: PRR-038.03 The longest identifier
+#### Scenario: PRR-038.04 An insert marker in a non-markup string
+#### Scenario: PRR-038.05 A markup member and a non-markup member
+### Requirement: PRR-046 A reference that counts
+#### Scenario: PRR-046.01 Two unused objects that reference each other
+#### Scenario: PRR-046.02 A param that a custom group copies
+#### Scenario: PRR-046.03 An ancestor control
+#### Scenario: PRR-046.04 A kept group
+#### Scenario: PRR-046.05 A param of a kept group
+### Requirement: PRR-030 Pruning
+#### Scenario: PRR-030.01 An unused loose param
+#### Scenario: PRR-030.02 A group with keep always
+#### Scenario: PRR-030.03 A prop is not in the scope
+### Requirement: PRR-037 An emptied array
+#### Scenario: PRR-037.01 The last prop
+#### Scenario: PRR-037.02 The last resource
+### Requirement: REF-001 A resolver from the caller reads each target
+#### Scenario: REF-001.01 The resolver reads the target
+#### Scenario: REF-001.02 A not-found error of the resolver
+#### Scenario: REF-001.03 A read error of the resolver
+### Requirement: REF-012 A resolver that a binding offers reports a refused URI as a read error
+#### Scenario: REF-012.01 A refused scheme
+### Requirement: REF-002 The caller gives the base URI of a document
+#### Scenario: REF-002.01 A base URI that is relative
+#### Scenario: REF-002.02 A relative base URI and an absolute href
+#### Scenario: REF-002.03 A base URI with a fragment
+### Requirement: REF-003 An href resolves against the base URI
+#### Scenario: REF-003.01 A relative href
+#### Scenario: REF-003.02 An absolute href with no base URI
+#### Scenario: REF-003.03 A relative href with no base URI
+#### Scenario: REF-003.04 An href with a fragment
+#### Scenario: REF-003.05 An absolute href with dot segments
+#### Scenario: REF-003.06 No other normalization
+#### Scenario: REF-003.07 More dot segments than the base path has
+#### Scenario: REF-003.08 A strict parser
+### Requirement: REF-004 Each import reference allows document types
+#### Scenario: REF-004.01 A system security plan imports a catalog
+#### Scenario: REF-004.02 An assessment plan imports a profile
+#### Scenario: REF-004.03 A profile imports a profile
+#### Scenario: REF-004.04 Assessment results import a system security plan
+#### Scenario: REF-004.05 A component definition imports a component definition
+#### Scenario: REF-004.06 A profile imports a system security plan
+### Requirement: REF-005 A fragment reference names a back-matter resource
+#### Scenario: REF-005.01 A profile import names a resource of the profile
+#### Scenario: REF-005.02 A fragment with no resource
+#### Scenario: REF-005.03 A profile import does not search another import
+#### Scenario: REF-005.04 A component definition import names a resource of an earlier import
+#### Scenario: REF-005.05 A UUID in another case
+### Requirement: REF-014 A media type names JSON or YAML
+#### Scenario: REF-014.01 A JSON type with a parameter
+#### Scenario: REF-014.02 An OSCAL YAML type
+### Requirement: REF-006 The binding reads the first candidate of a resource
+#### Scenario: REF-006.01 Three formats of one catalog
+#### Scenario: REF-006.02 No candidate
+#### Scenario: REF-006.03 The first candidate fails
+#### Scenario: REF-006.04 A base64 object after the rlink objects
+#### Scenario: REF-006.05 A YAML rlink before a JSON rlink
+#### Scenario: REF-006.06 Only a YAML rlink in a binding without YAML
+#### Scenario: REF-006.07 A YAML rlink and a base64 object in a binding with YAML
+#### Scenario: REF-006.08 A YAML rlink and a base64 object in a binding without YAML
+#### Scenario: REF-006.09 A YAML base64 object in a binding without YAML
+### Requirement: REF-007 The bytes of a candidate are its content
+#### Scenario: REF-007.01 A relative rlink
+#### Scenario: REF-007.02 The value of a base64 object
+#### Scenario: REF-007.05 An rlink href that starts with `#`
+### Requirement: REF-008 The binding checks each hash of an rlink
+#### Scenario: REF-008.01 A hash that matches
+#### Scenario: REF-008.02 A hash that differs
+#### Scenario: REF-008.03 Uppercase hexadecimal digits
+#### Scenario: REF-008.04 A hash of an algorithm that the binding does not support
+#### Scenario: REF-008.05 A hash that matches and a hash that the binding cannot check
+### Requirement: REF-009 The first byte selects JSON or YAML
+#### Scenario: REF-009.01 A JSON target
+#### Scenario: REF-009.02 A YAML target
+#### Scenario: REF-009.03 An XML target
+#### Scenario: REF-009.04 A YAML target in a binding without YAML
+#### Scenario: REF-009.05 A byte order mark before a JSON target
+### Requirement: REF-010 Resolve an import reference
+#### Scenario: REF-010.01 The base URI of the target
+#### Scenario: REF-010.02 The base URI of a base64 target
+#### Scenario: REF-010.03 A relative retrieval URI
+### Requirement: REF-013 An earlier component definition import resolves when the search reaches it
+#### Scenario: REF-013.01 The search stops at the first match
+#### Scenario: REF-013.02 An earlier import that fails
+#### Scenario: REF-013.03 A relative rlink of a resource in an earlier target
+#### Scenario: REF-013.04 An earlier import resolves once
+### Requirement: REF-011 Resolve a link to a back-matter resource
+#### Scenario: REF-011.01 A reference link to a resource
+#### Scenario: REF-011.02 A reference link with no resource
+#### Scenario: REF-011.03 A link to a component
+#### Scenario: REF-011.04 A reference link to another document
+#### Scenario: REF-011.05 A diagram link
+#### Scenario: REF-011.06 A diagram link at another location
+### Requirement: REF-015 A document link allows the document type that its doc() call names
+#### Scenario: REF-015.01 A leveraged authorization links a system security plan
+#### Scenario: REF-015.02 A leveraged authorization links a catalog
+### Requirement: REF-016 Resolve a document link
+#### Scenario: REF-016.01 An absolute href
+#### Scenario: REF-016.02 A fragment href
+#### Scenario: REF-016.03 A link of a leveraged authorization with another rel
+#### Scenario: REF-016.04 A link of a component
+#### Scenario: REF-016.05 A relative base URI and a link that is not a document link
+### Requirement: VER-001 Bindings are namespaced by OSCAL major version
+#### Scenario: VER-001.01 Minor refresh keeps the namespace
+#### Scenario: VER-001.02 New major version adds a namespace
+### Requirement: VER-002 A binding has exactly one active OSCAL release
+#### Scenario: VER-002.02 Recorded release is discoverable
+### Requirement: VER-005 A binding pins the spec artifact by its content hash
+#### Scenario: VER-005.01 Consumer pins by content hash
+#### Scenario: VER-005.02 Moved tag does not change the pinned content
+### Requirement: VER-009 A binding exposes the spec artifact version that it pins
+#### Scenario: VER-009.01 Exposed value is the version of the pinned archive
+#### Scenario: VER-009.02 Contract version is next to the OSCAL release
+#### Scenario: VER-009.03 Value that differs from the pin
+#### Scenario: VER-009.04 Exposed value is recorded
+### Requirement: VER-007 Each binding keeps its own expected conformance failures
+#### Scenario: VER-007.01 A binding fix needs no contract store change
+### Requirement: SER-001 Serialization output conforms to the schema
+#### Scenario: SER-001.01 Output uses OSCAL keys
+#### Scenario: SER-001.02 All serialization paths agree
+#### Scenario: SER-001.03 Absent optional field is omitted
+#### Scenario: SER-001.04 No path writes null
+### Requirement: SER-004 Round-trip equivalence uses the shared canonical form
+#### Scenario: SER-004.01 Parse then serialize yields an equivalent document
+#### Scenario: SER-004.02 Byte differences in key order do not fail equivalence
+#### Scenario: SER-004.03 Whitespace differences do not fail equivalence
+### Requirement: SER-005 A datetime keeps its instant and offset
+#### Scenario: SER-005.01 Offset is kept
+#### Scenario: SER-005.02 Zero offset and trailing zeros are equivalent
+#### Scenario: SER-005.03 Significant fraction digits are kept
+### Requirement: SITE-001 The contract store publishes the specs of main on one site
+#### Scenario: SITE-001.01 A page of main states that its content is unreleased
+### Requirement: SITE-002 The identifier URL opens the heading of a live identifier
+#### Scenario: SITE-002.01 A requirement identifier opens its heading
+#### Scenario: SITE-002.02 A scenario identifier opens its heading
+#### Scenario: SITE-002.03 Letter case and leading zeros do not matter
+#### Scenario: SITE-002.04 An identifier that is neither live nor retired
+#### Scenario: SITE-002.05 A value that is not an identifier
+### Requirement: SITE-003 The site build checks that each live identifier has a target
+#### Scenario: SITE-003.01 A live identifier without a target fails
+#### Scenario: SITE-003.02 A target for an identifier that is not live fails
+### Requirement: SITE-004 The version parameter names main or one release
+#### Scenario: SITE-004.01 The version main
+#### Scenario: SITE-004.02 A release that has no spec pages
+#### Scenario: SITE-004.03 The full version with a space for the plus sign
+#### Scenario: SITE-004.04 A version that names no release
+#### Scenario: SITE-004.05 A retired identifier with a release version
+### Requirement: SITE-005 A retired identifier shows its reason and its replacement
+#### Scenario: SITE-005.01 A retired identifier with a replacement
+#### Scenario: SITE-005.02 A retired identifier without a replacement
+#### Scenario: SITE-005.03 A scenario of a retired requirement
+### Requirement: YML-001 YAML support is optional, and a binding that offers it conforms in full
+#### Scenario: YML-001.01 Binding without YAML
+#### Scenario: YML-001.02 Partial YAML support
+### Requirement: YML-002 A YAML input is one YAML 1.2 document in UTF-8
+#### Scenario: YML-002.01 Syntax error
+#### Scenario: YML-002.02 Two documents
+#### Scenario: YML-002.03 No document
+#### Scenario: YML-002.04 Invalid encoding
+### Requirement: YML-003 A YAML document reads as a JSON value
+#### Scenario: YML-003.01 Nested structure
+#### Scenario: YML-003.02 Key that is not a scalar
+#### Scenario: YML-003.03 Keys with the same text
+### Requirement: YML-004 The schema decides the type of each scalar
+#### Scenario: YML-004.01 Number form at a string location
+#### Scenario: YML-004.02 Trailing zero at a string location
+#### Scenario: YML-004.03 Boolean form at a string location
+#### Scenario: YML-004.04 Null forms at a string location
+#### Scenario: YML-004.05 Scalar tag at a string location
+#### Scenario: YML-004.06 Quoted scalar at a number location
+#### Scenario: YML-004.07 Hexadecimal form at a number location
+#### Scenario: YML-004.08 Boolean location with text that is not a JSON boolean
+#### Scenario: YML-004.09 Datetime text is kept
+#### Scenario: YML-004.10 Plus sign at a number location
+### Requirement: YML-005 Parse an OSCAL document from YAML text or bytes
+#### Scenario: YML-005.01 Parse from bytes
+#### Scenario: YML-005.02 Same result as the JSON parse operation
+#### Scenario: YML-005.03 Unknown field is rejected
+#### Scenario: YML-005.04 Number text is the JSON number token
+#### Scenario: YML-005.05 YAML input over a documented limit on YAML bytes
+#### Scenario: YML-005.06 A document of another major version
+### Requirement: YML-006 Parse an OSCAL document from a YAML file path
+#### Scenario: YML-006.01 Parse an existing file
+#### Scenario: YML-006.02 Missing file reports not-found
+### Requirement: YML-007 A typed YAML parser behaves as a typed JSON parser
+#### Scenario: YML-007.01 Typed YAML parser rejects the wrong type
+#### Scenario: YML-007.02 Typed YAML parsers come as a set
+### Requirement: YML-008 Serialize an OSCAL document to YAML
+#### Scenario: YML-008.01 Parse then serialize yields an equivalent document
+#### Scenario: YML-008.02 Number form of a string is kept
+#### Scenario: YML-008.03 Output holds no null
+### Requirement: YML-009 Aliases, tags, and merge keys add no meaning
+#### Scenario: YML-009.01 Alias is read at its own location
+#### Scenario: YML-009.02 Alias inside its own anchored node
+#### Scenario: YML-009.03 Tag on a sequence
+#### Scenario: YML-009.04 Merge key
+### Requirement: YML-010 A grammar error of a scalar carries the location of the scalar
+#### Scenario: YML-010.01 Grammar error names its location
+### Requirement: YML-012 Each YAML parse operation has a report form
+#### Scenario: YML-012.01 A YAML document that fails only the constraint manifest
+#### Scenario: YML-012.02 Report from bytes
+#### Scenario: YML-012.03 A YAML document that fails the schema
+#### Scenario: YML-012.04 Report from a YAML file path
+#### Scenario: YML-012.05 Missing file reports not-found
+#### Scenario: YML-012.06 Typed YAML report form returns its type
+#### Scenario: YML-012.07 Typed YAML report form rejects the wrong type
+#### Scenario: YML-012.08 Typed YAML report forms come with the typed YAML parsers

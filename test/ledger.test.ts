@@ -1,0 +1,205 @@
+/**
+ * Tests for the ledger parser and the in-place ledger edits.
+ */
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import { LEDGER, ledgerExists, parseLedger } from "../src/index.ts";
+import { addPrefix, addRetired, LedgerEditRefusal, setNext } from "../src/ledger-edit.ts";
+
+const parse = (text: string | undefined) => {
+  const failures: string[] = [];
+  const ledger = parseLedger(text, failures);
+  return { failures, ledger };
+};
+
+const valid = `prefixes:
+  WID:
+    capability: widget-parsing
+    next: 7
+    implemented-by: binding
+retired: []
+`;
+
+/** Checks that every old line stays in order and that only `added` new lines appear. */
+function checkPreserved(before: string, after: string, added: number): void {
+  const oldLines = before.split("\n");
+  const newLines = after.split("\n");
+  let at = 0;
+  for (const line of oldLines) {
+    const found = newLines.indexOf(line, at);
+    assert.notEqual(found, -1, `old line is missing or out of order: ${JSON.stringify(line)}`);
+    at = found + 1;
+  }
+  assert.equal(newLines.length - oldLines.length, added);
+}
+
+test("LDG-001.02 library caller without a ledger", () => {
+  assert.equal(ledgerExists({}), false);
+  assert.equal(ledgerExists({ [LEDGER]: valid }), true);
+});
+
+test("LDG-002.01 valid prefix entry", () => {
+  assert.deepEqual(parse(valid).failures, []);
+});
+
+test("LDG-002.02 unknown field", () => {
+  const { failures, ledger } = parse(valid);
+  assert.deepEqual(failures, []);
+  assert.equal(ledger!.prefixes.get("WID")!.fields["implemented-by"], "binding");
+});
+
+test("LDG-002.03 long prefix", () => {
+  const { failures } = parse(
+    "prefixes:\n  PIPELINE:\n    capability: pipeline\n    next: 15\nretired: []\n",
+  );
+  assert.deepEqual(failures, []);
+});
+
+test("LDG-002.04 entry without next", () => {
+  const { failures } = parse(
+    "prefixes:\n  OUT:\n    capability: widget-output\nretired: []\n",
+  );
+  assert.deepEqual(failures, [
+    '[ledger] openspec/spec-ids.yaml: prefix entry "OUT" needs a capability and a positive integer next.',
+  ]);
+});
+
+test("LDG-002.05 no prefixes map", () => {
+  const { failures } = parse("retired: []\n");
+  assert.deepEqual(failures, ["[ledger] openspec/spec-ids.yaml has no prefixes map."]);
+});
+
+test("LDG-002.06 not YAML", () => {
+  const { failures } = parse("prefixes: [\n");
+  assert.match(failures[0], /^\[ledger\] openspec\/spec-ids\.yaml is not valid YAML: /);
+});
+
+test("LDG-002.07 next above the bound", () => {
+  const start = performance.now();
+  const { failures } = parse(
+    "prefixes:\n  OUT:\n    capability: widget-output\n    next: 1000000000000000\nretired: []\n",
+  );
+  assert.deepEqual(failures, [
+    '[ledger] openspec/spec-ids.yaml: prefix entry "OUT" needs a capability and a positive integer next.',
+  ]);
+  assert.ok(performance.now() - start < 1000);
+});
+
+test("LDG-003.01 no retired list", () => {
+  const { failures } = parse("prefixes: {}\n");
+  assert.deepEqual(failures, ["[ledger] openspec/spec-ids.yaml has no retired list."]);
+});
+
+test("LDG-003.02 entry without a reason", () => {
+  const { failures } = parse("prefixes: {}\nretired:\n  - { id: WID-004 }\n");
+  assert.deepEqual(failures, [
+    '[ledger] openspec/spec-ids.yaml: retired entry {"id":"WID-004"} needs a well-formed id and a reason.',
+  ]);
+});
+
+test("LDG-003.03 malformed replaced_by", () => {
+  const { failures } = parse(
+    "prefixes: {}\nretired:\n  - { id: WID-004, reason: moved, replaced_by: later }\n",
+  );
+  assert.deepEqual(failures, [
+    "[ledger] openspec/spec-ids.yaml: replaced_by of WID-004 is not a well-formed identifier.",
+  ]);
+});
+
+const rich = `# Ledger of the widget project.
+prefixes:
+  WID:
+    capability: widget-parsing
+    next: 7
+    implemented-by: binding
+  OUT:
+    capability: widget-output
+    next: 2
+    implemented-by: binding
+retired:
+  # A folded reason stays folded.
+  - id: WID-003
+    reason: >-
+      Merged into WID-002
+      after the review.
+    implemented-by: binding
+`;
+
+test("LDG-004.01 edit of a ledger with comments, folded reasons and unknown fields", () => {
+  const edited = addRetired(rich, { id: "WID-005", reason: "Merged into WID-002" });
+  checkPreserved(rich, edited, 2);
+  const { failures, ledger } = parse(edited);
+  assert.deepEqual(failures, []);
+  assert.equal(ledger!.retired.get("WID-5")!.reason, "Merged into WID-002");
+  assert.match(edited, /reason: >-\n      Merged into WID-002\n      after the review\./);
+});
+
+test("LDG-004.01 addPrefix keeps the old lines", () => {
+  const edited = addPrefix(rich, "RWD", "widget-rules");
+  checkPreserved(rich, edited, 3);
+  const { failures, ledger } = parse(edited);
+  assert.deepEqual(failures, []);
+  assert.equal(ledger!.prefixes.get("RWD")!.next, 1);
+});
+
+test("LDG-004.02 empty collections", () => {
+  const empty = "prefixes: {}\nretired: []\n";
+  const withPrefix = addPrefix(empty, "RWD", "widget-rules");
+  const withRetired = addRetired(withPrefix, { id: "RWD-001", reason: "moved" });
+  const { failures, ledger } = parse(withRetired);
+  assert.deepEqual(failures, []);
+  assert.equal(ledger!.prefixes.get("RWD")!.capability, "widget-rules");
+  assert.equal(ledger!.retired.get("RWD-1")!.reason, "moved");
+});
+
+test("LDG-004.03 change of next", () => {
+  const text = "prefixes:\n  PRS:\n    capability: parsing\n    next: 29\n  OUT:\n    capability: output\n    next: 2\nretired: []\n";
+  const edited = setNext(text, "PRS", 31);
+  const oldLines = text.split("\n");
+  const newLines = edited.split("\n");
+  assert.equal(newLines.length, oldLines.length);
+  const changed = oldLines.map((line, index) => (line === newLines[index] ? null : index));
+  assert.deepEqual(changed.filter((index) => index !== null), [3]);
+  assert.equal(newLines[3], "    next: 31");
+  assert.deepEqual(parse(edited).failures, []);
+});
+
+test("LDG-004.04 flow collection with entries", () => {
+  const flowRetired = "prefixes: {}\nretired: [ { id: WID-004, reason: moved } ]\n";
+  assert.throws(
+    () => addRetired(flowRetired, { id: "WID-005", reason: "x" }),
+    (error: unknown) => {
+      assert.ok(error instanceof LedgerEditRefusal);
+      assert.equal(
+        error.message,
+        "openspec/spec-ids.yaml: retired is a flow collection with entries; edit it by hand.",
+      );
+      return true;
+    },
+  );
+  const flowPrefixes =
+    "prefixes: { WID: { capability: widget-parsing, next: 7 } }\nretired: []\n";
+  assert.throws(
+    () => addPrefix(flowPrefixes, "RWD", "widget-rules"),
+    (error: unknown) => {
+      assert.ok(error instanceof LedgerEditRefusal);
+      assert.equal(
+        error.message,
+        "openspec/spec-ids.yaml: prefixes is a flow collection with entries; edit it by hand.",
+      );
+      return true;
+    },
+  );
+});
+
+test("a ledger with no final newline keeps none after an edit", () => {
+  const text = "prefixes:\n  WID:\n    capability: widget-parsing\n    next: 7\nretired: []";
+  assert.deepEqual(parse(text).failures, []);
+  const edited = addRetired(text, { id: "WID-004", reason: "moved" });
+  assert.equal(edited.endsWith("\n"), false);
+  assert.deepEqual(parse(edited).failures, []);
+  const withPrefix = addPrefix(text, "RWD", "widget-rules");
+  assert.equal(withPrefix.endsWith("\n"), false);
+  assert.deepEqual(parse(withPrefix).failures, []);
+});
