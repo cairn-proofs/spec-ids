@@ -372,6 +372,11 @@ workflow requires that the build step finish it. The repository allows merge com
 pull request must merge with a merge commit, which keeps the tagged commit in the history of
 `main`. The install test in an empty folder runs against the pushed tag.
 
+The tag `v0.1.0` stays published and unmoved on `79c6205`. The review fixes and the added tests
+came after it, so the release is the tag `v0.1.1` on `750e1cf`. Reason: a project lockfile records
+the commit of a tag. The `version` field of `package.json` stays `0.1.0` at that commit, so
+`spec-ids --version` writes `0.1.0`.
+
 ## Risks / Trade-offs
 
 1. [The review asks for changes after the tag exists] → A fix gets the tag `v0.1.1`. A tag is

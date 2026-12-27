@@ -108,10 +108,14 @@
   `git rev-parse HEAD` equals `git rev-parse origin/2-build-the-spec-ids-library-and-command-line-tool`.
 - [x] 8.2 Create the annotated tag `v0.1.0` on `HEAD` and push it to `origin`, as
   [Release](design.md#release) states. Verify that `git ls-remote --tags origin v0.1.0` lists the
-  tag.
+  tag. The tag `v0.1.0` stays published and unmoved on `79c6205`. The review fixes and tests came
+  after it, so the release is the annotated tag `v0.1.1` on `750e1cf`, pushed by the user and
+  listed by `git ls-remote --tags origin v0.1.1`.
 - [x] 8.3 In an empty temporary folder, run `npm install github:cairn-proofs/spec-ids#v0.1.0`.
   Verify that `npx spec-ids --version` writes `0.1.0`, and that `npx spec-ids check` writes
   `[ledger] openspec/spec-ids.yaml does not exist.` and exits with status 1.
+  The check ran against `#v0.1.1`. The `version` field of `package.json` is `0.1.0` at that
+  commit, so `--version` wrote `0.1.0`; `check` wrote the failure and exited 1.
 
 ## Workflow follow-up
 
@@ -119,5 +123,5 @@
   `identifier-grammar` with `next: 7`, `LDG` for `identifier-ledger` with `next: 5`, `CHK` for
   `identifier-check` with `next: 14`, `CMD` for `identifier-commands` with `next: 10`, and `PKG`
   for `package-distribution` with `next: 5`, and `retired: []`.
-- The pull request merges with a merge commit, so that the tag `v0.1.0` stays in the history of
+- The pull request merges with a merge commit, so that the tag `v0.1.1` stays in the history of
   `main`.
