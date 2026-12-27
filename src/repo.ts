@@ -8,8 +8,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 
-import type { Files } from "./markdown.ts";
-import { SPEC_PATH } from "./markdown.ts";
+import { type Files, SPEC_PATH } from "./markdown.ts";
 
 /**
  * Reads every Markdown file below `openspec/` and `docs/`, plus each of `extra` that exists.

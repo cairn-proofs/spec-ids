@@ -50,22 +50,12 @@ function lineIndent(text: string, offset: number): string {
 }
 
 /**
- * Inserts `block` at `offset` and keeps the line structure around it.
+ * Replaces the range `[start, end)` with `block` and keeps the line structure around it.
  *
- * The block starts on a new line when the text before the offset is not at a line start.
- * It ends with a line break when the text after the offset continues on the same line, or
+ * The block starts on a new line when the text before the range is not at a line start.
+ * It ends with a line break when the text after the range continues on the same line, or
  * when the file ended with a line break.
  */
-function insertAt(text: string, offset: number, block: string): string {
-  const before = text.slice(0, offset);
-  const after = text.slice(offset);
-  const lead = before === "" || before.endsWith("\n") ? "" : "\n";
-  const trail = after === "" ? (text.endsWith("\n") ? "\n" : "") : after.startsWith("\n") ? "" : "\n";
-  const start = lead === "" ? before : before.replace(/[ \t]+$/, "");
-  return start + lead + block + trail + after;
-}
-
-/** Replaces the range `[start, end)` with a block, with the line rules of `insertAt`. */
 function replaceRange(text: string, start: number, end: number, block: string): string {
   const before = text.slice(0, start);
   const after = text.slice(end);
@@ -73,6 +63,11 @@ function replaceRange(text: string, start: number, end: number, block: string): 
   const trail = after === "" ? (text.endsWith("\n") ? "\n" : "") : after.startsWith("\n") ? "" : "\n";
   const head = lead === "" ? before : before.replace(/[ \t]+$/, "");
   return head + lead + block + trail + after;
+}
+
+/** Inserts `block` at `offset`, with the line rules of `replaceRange`. */
+function insertAt(text: string, offset: number, block: string): string {
+  return replaceRange(text, offset, offset, block);
 }
 
 /** Throws when the parse of an edited ledger fails or does not hold the new value. */

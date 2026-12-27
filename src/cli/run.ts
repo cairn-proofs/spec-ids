@@ -9,13 +9,13 @@ import fs from "node:fs";
 
 import { LEDGER } from "../ids.ts";
 import { LedgerEditRefusal } from "../ledger-edit.ts";
-import type { CommandResult } from "../commands/types.ts";
+import type { CommandInput, CommandResult } from "../commands/types.ts";
 import { readBase, readRepository } from "../repo.ts";
 
 /** The options of one run. */
 export interface RunOptions {
   /** The command function, applied to the files of the working tree and the base ref. */
-  invoke: (input: { files: Record<string, string>; base?: Record<string, string> | Error }) => CommandResult;
+  invoke: (input: CommandInput) => CommandResult;
   /** Whether the command reads the base ref. */
   needsBase: boolean;
   /** The base ref, when `needsBase` is true. */

@@ -185,12 +185,11 @@ if (args[0] === "--help") {
   if (!spec) {
     process.exitCode = usageError(name === undefined ? "missing command" : `unknown command: ${name}`);
   } else {
-    let parsed: ReturnType<typeof parseArgs>;
+    let parsed: ReturnType<typeof parseArgs> | undefined;
     try {
       parsed = parseArgs({ args: rest, options: spec.options, allowPositionals: true, strict: true });
     } catch (error) {
       process.exitCode = usageError((error as Error).message);
-      parsed = undefined!;
     }
     if (parsed) {
       const values = parsed.values as Record<string, string | undefined>;

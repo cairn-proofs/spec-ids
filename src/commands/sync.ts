@@ -34,8 +34,9 @@ export function sync({ files, base }: CommandInput): CommandResult {
     }
   }
 
+  const headings = parseSpecs(files);
   const live = new Set<string>();
-  for (const heading of parseSpecs(files)) if (heading.id) live.add(heading.id);
+  for (const heading of headings) if (heading.id) live.add(heading.id);
 
   if (base instanceof Error) {
     stderr.push(`[vanished-scenario] cannot read the main specs at the base ref: ${base.message}`);
@@ -56,7 +57,7 @@ export function sync({ files, base }: CommandInput): CommandResult {
   if (stderr.length > 0) return { stdout: [], stderr, code: 1 };
 
   const highest = new Map<string, number>();
-  for (const heading of parseSpecs(files)) {
+  for (const heading of headings) {
     if (heading.kind !== "requirement" || !heading.id) continue;
     const number = Number(heading.id.split("-")[1]);
     highest.set(heading.prefix!, Math.max(highest.get(heading.prefix!) ?? 0, number));
