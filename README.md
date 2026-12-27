@@ -18,6 +18,20 @@ npm install github:cairn-proofs/spec-ids#v0.1.0
 The install builds the TypeScript sources, so no step after it is necessary. The package needs
 Node.js 22.20 or later.
 
+### Install with mise
+
+To install the `spec-ids` command with [mise](https://mise.jdx.dev), add this line under
+`[tools]` in the `mise.toml` file of the project:
+
+```toml
+[tools]
+"npm:github:cairn-proofs/spec-ids" = { version = "v0.1.1", allow_builds = ["@cairn-proofs/spec-ids"] }
+```
+
+Then run `mise install`. The `allow_builds` option lets the package build its TypeScript
+sources during the install. mise puts `spec-ids` on the `PATH`, so you can run `spec-ids check`
+without `npx`.
+
 ## Commands
 
 Each command reads the project in the current directory. The ledger is
