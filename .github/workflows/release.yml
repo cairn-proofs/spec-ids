@@ -1,0 +1,139 @@
+name: Release
+# A v* tag builds the npm tarball and attaches it to a draft GitHub release. A maintainer reviews the draft and publishes
+# it. The workflow does not publish to the npm registry, and PKG-001 still installs the package from the git tag.
+# The tarball comes from a commit that passed typecheck, lint, test and sast. The workflow does not run the vuln scan,
+# so a new advisory cannot stop a release build. Run `npm run vuln` before you tag. The tools come from mise.toml and
+# mise.lock.
+on:
+  push:
+    tags: ["v*"]
+# A release build is never cancelled part way.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      # The cache is off, so no restored file reaches a job that builds a file that this workflow signs.
+      - name: Install toolchain (mise)
+        uses: jdx/mise-action@c722c743dbd892aaee8cd40b27c07c71f159aa28  # v5.7.0
+        with:
+          version: 2026.12.12
+          cache: false
+      # The tag is v and the version of package.json, and the tagged commit is on main. The tag comes from the
+      # environment, not from an expression in the script.
+      - name: Check the tag
+        run: |
+          version="$(node -p 'require("./package.json").version')"
+          if [ "${GITHUB_REF_NAME}" != "v${version}" ]; then
+            echo "The tag ${GITHUB_REF_NAME} is not v${version}, the version of package.json." >&2
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor HEAD origin/main; then
+            echo "The tagged commit is not on main." >&2
+            exit 1
+          fi
+      # Installs exactly what package-lock.json records, with integrity hashes. The prepare script builds dist/.
+      - name: Install dependencies
+        run: npm ci
+      - name: Type check
+        run: npm run typecheck
+      - name: Lint
+        run: npm run lint
+      - name: Test
+        run: npm test
+      - name: SAST
+        run: npm run sast
+      # The tarball name is the package name and the version.
+      - name: Pack
+        run: |
+          mkdir dist-package
+          npm pack --pack-destination dist-package
+          ls -l dist-package
+      # The folder holds exactly one tarball, and its package.json names the package and the version of the tag.
+      - name: Verify the tarball matches the tag
+        run: |
+          files=(dist-package/*.tgz)
+          if [ "${#files[@]}" -ne 1 ]; then
+            echo "The package step must make exactly one tarball." >&2
+            exit 1
+          fi
+          expected="$(node -p 'require("./package.json").name+"@"+require("./package.json").version')"
+          packed="$(tar -xzOf "${files[0]}" package/package.json | node -e 'const p=JSON.parse(require("fs").readFileSync(0,"utf8"));console.log(p.name+"@"+p.version)')"
+          if [ "${packed}" != "${expected}" ]; then
+            echo "The tarball holds ${packed}, not ${expected}." >&2
+            exit 1
+          fi
+          listing="$(tar -tzf "${files[0]}")"
+          if ! grep -qx 'package/dist/index.js' <<< "${listing}"; then
+            echo "The tarball has no dist/index.js." >&2
+            exit 1
+          fi
+      - name: Upload the package
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: npm-package
+          path: dist-package/*.tgz
+          if-no-files-found: error
+  # Signs the build provenance of the tarball. The signature binds the digest of the file to this workflow, the commit
+  # and the tag. `gh attestation verify` checks it. Only this job holds id-token and attestations write.
+  attest:
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - name: Download the package
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: npm-package
+          path: release-assets/
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8  # v4.2.2
+        with:
+          subject-path: release-assets/*.tgz
+      - name: Upload the signed file
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
+        with:
+          name: release-assets
+          path: release-assets/*
+          if-no-files-found: error
+  # Attaches the signed tarball to the release of the tag. A draft never exists without an attestation, because this job
+  # needs attest. When no release exists for the tag, the job creates a draft. When a release exists, the job adds the
+  # file to it and fails when the release already has a file of that name, so it never replaces a signed file.
+  release:
+    needs: attest
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - name: Download the signed file
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333  # v8.0.2
+        with:
+          name: release-assets
+          path: release-assets/
+      # The tag comes from the environment, not from an expression in the script. --verify-tag refuses to create the
+      # release when the tag is missing.
+      - name: Attach the tarball to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" release-assets/*.tgz
+          else
+            gh release create "${TAG}" release-assets/*.tgz --draft --verify-tag --generate-notes --title "${TAG}"
+          fi
