@@ -201,7 +201,8 @@ test("CMD-002.03 version", () => {
   const dir = project(passing);
   const result = run(dir, ["--version"]);
   assert.equal(result.code, 0);
-  assert.equal(result.stdout, "0.1.0\n");
+  const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, "package.json"), "utf8")) as { version: string };
+  assert.equal(result.stdout, `${pkg.version}\n`);
 });
 
 test("CMD-002.04 reason with a line break", () => {
