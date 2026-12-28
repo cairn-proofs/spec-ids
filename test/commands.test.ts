@@ -4,7 +4,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { newId, prefixAdd, retire, show, sync } from "../src/index.ts";
+import { init, newId, prefixAdd, retire, show, sync } from "../src/index.ts";
 import { LEDGER } from "../src/ids.ts";
 import { parseLedger } from "../src/ledger.ts";
 import type { Files } from "../src/markdown.ts";
@@ -35,6 +35,34 @@ test("CMD-001.02 ledger with a failure", () => {
   assert.deepEqual(result.stderr, [
     '[ledger] openspec/spec-ids.yaml: prefix entry "WID" needs a capability and a positive integer next.',
   ]);
+  assert.equal(result.ledger, undefined);
+});
+
+test("CMD-010.01 project without a ledger", () => {
+  const result = init({ files: {} });
+  assert.equal(result.code, 0);
+  assert.deepEqual(result.stdout, ["Created openspec/spec-ids.yaml."]);
+  assert.deepEqual(result.stderr, []);
+  const failures: string[] = [];
+  const parsed = parseLedger(result.ledger, failures);
+  assert.deepEqual(failures, []);
+  assert.deepEqual([...parsed!.prefixes.keys()], []);
+  assert.deepEqual([...parsed!.retired.keys()], []);
+});
+
+test("CMD-010.04 existing ledger", () => {
+  const result = init({ files: { [LEDGER]: ledger(WID) } });
+  assert.equal(result.code, 1);
+  assert.deepEqual(result.stdout, []);
+  assert.deepEqual(result.stderr, ["openspec/spec-ids.yaml already exists."]);
+  assert.equal(result.ledger, undefined);
+});
+
+test("CMD-010.05 existing ledger with a failure", () => {
+  const result = init({ files: { [LEDGER]: "prefixes: [\n" } });
+  assert.equal(result.code, 1);
+  assert.deepEqual(result.stdout, []);
+  assert.deepEqual(result.stderr, ["openspec/spec-ids.yaml already exists."]);
   assert.equal(result.ledger, undefined);
 });
 

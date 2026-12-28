@@ -3,9 +3,11 @@
  *
  * This module reads the project, calls a command function, writes its output and writes a
  * new ledger atomically. A temporary file in the ledger directory and a rename leave the
- * old ledger or the new one after a crash.
+ * old ledger or the new one after a crash. In create mode, a hard link publishes the
+ * completed temporary file without replacing an existing file.
  */
 import fs from "node:fs";
+import path from "node:path";
 
 import { LEDGER } from "../ids.ts";
 import { LedgerEditRefusal } from "../ledger-edit.ts";
@@ -20,6 +22,13 @@ export interface RunOptions {
   needsBase: boolean;
   /** The base ref, when `needsBase` is true. */
   baseRef?: string;
+  /**
+   * Whether the command creates the ledger instead of replacing it.
+   *
+   * Only `init` sets it. The write fails when the ledger path exists, also when another
+   * process creates the file after the read.
+   */
+  create?: boolean;
 }
 
 /** Writes one line to a stream, with a line break. */
@@ -33,8 +42,12 @@ const writeLine = (stream: NodeJS.WriteStream, line: string): void => {
  * A read failure, a refused ledger edit, a defect in an edit, and a failed ledger write
  * each give status 1 with a message on standard error. The old ledger stays when a write
  * fails.
+ *
+ * In create mode, a hard link publishes the complete temporary file and fails with
+ * `EEXIST` when the ledger path exists. A file system without hard links falls back to
+ * an existence check and a rename, which can replace a file created between those calls.
  */
-export function run({ invoke, needsBase, baseRef }: RunOptions): number {
+export function run({ invoke, needsBase, baseRef, create }: RunOptions): number {
   const root = process.cwd();
   let files: Record<string, string>;
   try {
@@ -58,18 +71,45 @@ export function run({ invoke, needsBase, baseRef }: RunOptions): number {
   }
 
   if (result.ledger !== undefined) {
-    const temporary = `${LEDGER}.tmp-${process.pid}`;
+    const ledgerPath = `${root}/${LEDGER}`;
+    const temporaryPath = `${ledgerPath}.tmp-${process.pid}`;
     try {
-      fs.writeFileSync(`${root}/${temporary}`, result.ledger);
-      fs.renameSync(`${root}/${temporary}`, `${root}/${LEDGER}`);
+      if (create) {
+        fs.mkdirSync(path.dirname(ledgerPath), { recursive: true });
+        fs.writeFileSync(temporaryPath, result.ledger);
+        try {
+          // A hard link publishes the complete file and fails when the path exists.
+          fs.linkSync(temporaryPath, ledgerPath);
+        } catch (error) {
+          const code = (error as NodeJS.ErrnoException).code;
+          if (code === "EEXIST") {
+            writeLine(process.stderr, `${LEDGER} already exists.`);
+            return 1;
+          }
+          if (code !== "EPERM" && code !== "ENOSYS" && code !== "ENOTSUP" && code !== "EOPNOTSUPP") {
+            throw error;
+          }
+          // A file system without hard links cannot make the check and the publish one
+          // operation. The existence check keeps the refusal in the usual case.
+          if (fs.existsSync(ledgerPath)) {
+            writeLine(process.stderr, `${LEDGER} already exists.`);
+            return 1;
+          }
+          fs.renameSync(temporaryPath, ledgerPath);
+        }
+      } else {
+        fs.writeFileSync(temporaryPath, result.ledger);
+        fs.renameSync(temporaryPath, ledgerPath);
+      }
     } catch (error) {
+      writeLine(process.stderr, (error as Error).message);
+      return 1;
+    } finally {
       try {
-        fs.rmSync(`${root}/${temporary}`, { force: true });
+        fs.rmSync(temporaryPath, { force: true });
       } catch {
         // The temporary file is not the ledger. Its removal is best effort.
       }
-      writeLine(process.stderr, (error as Error).message);
-      return 1;
     }
   }
   for (const line of result.stderr) writeLine(process.stderr, line);

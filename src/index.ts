@@ -14,6 +14,7 @@ export * from "./rules.ts";
 export * from "./repo.ts";
 export * from "./commands/types.ts";
 export * from "./commands/check.ts";
+export * from "./commands/init.ts";
 export * from "./commands/new.ts";
 export * from "./commands/prefix-add.ts";
 export * from "./commands/retire.ts";
