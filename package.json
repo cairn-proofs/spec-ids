@@ -1,6 +1,6 @@
 {
   "name": "@cairn-proofs/spec-ids",
-  "version": "0.1.0",
+  "version": "0.2.1",
   "description": "Create and manage identifiers for requirements and scenarios in OpenSpec projects",
   "license": "MIT",
   "type": "module",
