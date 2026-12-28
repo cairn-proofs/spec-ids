@@ -4,7 +4,7 @@ prefixes:
     next: 14
   CMD:
     capability: identifier-commands
-    next: 10
+    next: 11
   IDG:
     capability: identifier-grammar
     next: 7
