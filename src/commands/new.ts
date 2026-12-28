@@ -25,7 +25,10 @@ export function newId({ files }: CommandInput, argument: string): CommandResult 
     if (!entry) {
       return {
         stdout: [],
-        stderr: [`prefix ${argument} is not in ${LEDGER}.`],
+        stderr: [
+          `prefix ${argument} is not in ${LEDGER}. ` +
+            `Run spec-ids prefix add ${argument} --capability <name> first.`,
+        ],
         code: 1,
       };
     }
@@ -60,7 +63,11 @@ export function newId({ files }: CommandInput, argument: string): CommandResult 
   if (!headings.some((heading) => heading.kind === "requirement" && heading.id === requirement)) {
     return {
       stdout: [],
-      stderr: [`requirement ${render(requirement)} is not in the specs.`],
+      stderr: [
+        `requirement ${render(requirement)} is not in the main specs or in an open change ` +
+          `spec. Add its heading to a spec below openspec/changes/<change>/specs/ and run ` +
+          `the command again.`,
+      ],
       code: 1,
     };
   }

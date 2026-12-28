@@ -91,8 +91,9 @@ The command SHALL NOT write a file. It fails when the ledger has no such prefix.
 #### Scenario: CMD-003.04 Unknown prefix
 
 - **WHEN** the ledger has no prefix `XYZ`
-- **THEN** `spec-ids new XYZ` writes `prefix XYZ is not in openspec/spec-ids.yaml.` on standard
-  error and exits with status 1
+- **THEN** `spec-ids new XYZ` writes this line on standard error:
+  `prefix XYZ is not in openspec/spec-ids.yaml. Run spec-ids prefix add XYZ --capability <name> first.`
+- **AND** exits with status 1
 
 #### Scenario: CMD-003.05 No write
 
@@ -132,8 +133,9 @@ and no open change spec has the requirement.
 #### Scenario: CMD-004.05 Unknown requirement
 
 - **WHEN** no spec has `PRS-099` and the ledger does not retire it
-- **THEN** `spec-ids new PRS-099` writes `requirement PRS-099 is not in the specs.` on standard
-  error and exits with status 1
+- **THEN** `spec-ids new PRS-099` writes this line on standard error:
+  `requirement PRS-099 is not in the main specs or in an open change spec. Add its heading to a spec below openspec/changes/<change>/specs/ and run the command again.`
+- **AND** exits with status 1
 
 ### Requirement: CMD-005 Add a prefix
 
