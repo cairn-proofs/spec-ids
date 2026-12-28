@@ -57,7 +57,10 @@ npx spec-ids sync
    `retired: []`, and the `openspec` directory when it does not exist. It refuses to replace
    an existing ledger.
 3. `new <PREFIX>` writes the next requirement identifier. `new <PREFIX-NNN>` writes the next
-   scenario identifier of that requirement. `new` writes no file.
+   scenario identifier of that requirement. `new` reads the main specs and the open change specs
+   below `openspec/changes/`, not the archived changes. `new` writes no file, so it writes the
+   same identifier until a spec has the heading. To get several scenario identifiers for one
+   requirement, write the heading of each scenario before you run `new` again.
 4. `prefix add` adds a prefix for a capability to the ledger and writes
    `Added prefix <PREFIX> for capability <name>.`.
 5. `retire` adds a retired entry with the reason and, when `--replaced-by` is present, the

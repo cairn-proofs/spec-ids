@@ -105,7 +105,10 @@ test("CMD-003.03 archived change", () => {
 test("CMD-003.04 unknown prefix", () => {
   const result = newId({ files: { [LEDGER]: ledger(PRS) } }, "XYZ");
   assert.equal(result.code, 1);
-  assert.deepEqual(result.stderr, ["prefix XYZ is not in openspec/spec-ids.yaml."]);
+  assert.deepEqual(result.stderr, [
+    "prefix XYZ is not in openspec/spec-ids.yaml. " +
+      "Run spec-ids prefix add XYZ --capability <name> first.",
+  ]);
 });
 
 test("CMD-003.05 no write", () => {
@@ -150,7 +153,10 @@ test("CMD-004.05 unknown requirement", () => {
   const files: Files = { [LEDGER]: ledger(PRS) };
   const result = newId({ files }, "PRS-099");
   assert.equal(result.code, 1);
-  assert.deepEqual(result.stderr, ["requirement PRS-099 is not in the specs."]);
+  assert.deepEqual(result.stderr, [
+    "requirement PRS-099 is not in the main specs or in an open change spec. Add its heading " +
+      "to a spec below openspec/changes/<change>/specs/ and run the command again.",
+  ]);
 });
 
 test("CMD-005.01 new prefix", () => {
