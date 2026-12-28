@@ -50,6 +50,27 @@ function run(cwd: string, args: string[], env: NodeJS.ProcessEnv = {}) {
   return { code: result.status, stdout: result.stdout, stderr: result.stderr };
 }
 
+/** Runs `init` with `fs.linkSync` replaced by `code`, optionally creating the target first. */
+function runInitWithLinkError(cwd: string, code: string, createTarget = false) {
+  const hook = path.join(cwd, `link-${code}.mjs`);
+  const create = createTarget ? '  fs.writeFileSync(to, "created concurrently\\n");\n' : "";
+  fs.writeFileSync(
+    hook,
+    `import fs from "node:fs";
+fs.linkSync = (_from, to) => {
+${create}  const error = new Error("simulated ${code}");
+  error.code = "${code}";
+  throw error;
+};
+`,
+  );
+  const result = spawnSync(process.execPath, ["--import", hook, CLI, "init"], {
+    cwd,
+    encoding: "utf8",
+  });
+  return { code: result.status, stdout: result.stdout, stderr: result.stderr };
+}
+
 const passing = {
   "openspec/spec-ids.yaml": LEDGER,
   "openspec/specs/parsing/spec.md":
@@ -363,4 +384,181 @@ test("a ledger write failure keeps the old ledger", (t) => {
   } finally {
     fs.chmodSync(openspec, 0o700);
   }
+});
+
+test("CMD-010.01 project without a ledger", () => {
+  const dir = project({});
+  fs.mkdirSync(path.join(dir, "openspec"));
+  const result = run(dir, ["init"]);
+  assert.equal(result.code, 0, result.stderr);
+  assert.equal(result.stdout, "Created openspec/spec-ids.yaml.\n");
+  assert.equal(result.stderr, "");
+  assert.equal(
+    fs.readFileSync(path.join(dir, "openspec/spec-ids.yaml"), "utf8"),
+    "prefixes: {}\nretired: []\n",
+  );
+});
+
+test("CMD-010.02 check after init", () => {
+  const dir = project({});
+  const created = run(dir, ["init"]);
+  assert.equal(created.code, 0, created.stderr);
+  const result = run(dir, ["check"]);
+  assert.equal(result.code, 0, result.stderr);
+  assert.equal(result.stdout, "spec identifiers: ok\n");
+});
+
+test("CMD-010.03 project without an openspec directory", () => {
+  const dir = project({});
+  const result = run(dir, ["init"]);
+  assert.equal(result.code, 0, result.stderr);
+  assert.equal(fs.existsSync(path.join(dir, "openspec/spec-ids.yaml")), true);
+  assert.deepEqual(fs.readdirSync(path.join(dir, "openspec")), ["spec-ids.yaml"]);
+});
+
+test("CMD-010.04 existing ledger", () => {
+  const dir = project({ "openspec/spec-ids.yaml": LEDGER });
+  const result = run(dir, ["init"]);
+  assert.equal(result.code, 1);
+  assert.equal(result.stdout, "");
+  assert.equal(result.stderr, "openspec/spec-ids.yaml already exists.\n");
+  assert.equal(fs.readFileSync(path.join(dir, "openspec/spec-ids.yaml"), "utf8"), LEDGER);
+});
+
+test("CMD-010.05 existing ledger with a failure", () => {
+  const broken = "prefixes: [\n";
+  const dir = project({ "openspec/spec-ids.yaml": broken });
+  const result = run(dir, ["init"]);
+  assert.equal(result.code, 1);
+  assert.equal(result.stdout, "");
+  assert.equal(result.stderr, "openspec/spec-ids.yaml already exists.\n");
+  assert.equal(fs.readFileSync(path.join(dir, "openspec/spec-ids.yaml"), "utf8"), broken);
+});
+
+test("spec-ids init extra gives status 2", () => {
+  const dir = project({});
+  const result = run(dir, ["init", "extra"]);
+  assert.equal(result.code, 2);
+  assert.equal(result.stdout, "");
+  assert.match(result.stderr, /expected spec-ids init/);
+  assert.equal(fs.existsSync(path.join(dir, "openspec/spec-ids.yaml")), false);
+});
+
+test("an init write failure creates no ledger", (t) => {
+  if (process.getuid?.() === 0) {
+    t.skip("root can write a read-only directory");
+    return;
+  }
+  const dir = project({});
+  fs.chmodSync(dir, 0o500);
+  try {
+    const result = run(dir, ["init"]);
+    assert.equal(result.code, 1);
+    assert.equal(result.stdout, "");
+    assert.match(result.stderr, /EACCES|permission denied/i);
+    assert.equal(fs.existsSync(path.join(dir, "openspec")), false);
+  } finally {
+    fs.chmodSync(dir, 0o700);
+  }
+});
+
+test("init refuses a dangling symlink at the ledger path", () => {
+  const dir = project({});
+  fs.mkdirSync(path.join(dir, "openspec"));
+  const ledgerPath = path.join(dir, "openspec/spec-ids.yaml");
+  fs.symlinkSync("missing.yaml", ledgerPath);
+  const result = run(dir, ["init"]);
+  assert.equal(result.code, 1);
+  assert.equal(result.stdout, "");
+  assert.equal(result.stderr, "openspec/spec-ids.yaml already exists.\n");
+  assert.equal(fs.lstatSync(ledgerPath).isSymbolicLink(), true);
+  assert.deepEqual(
+    fs.readdirSync(path.join(dir, "openspec")).filter((name) => name.includes(".tmp-")),
+    [],
+  );
+});
+
+test("spec-ids init --bogus gives status 2", () => {
+  const dir = project({});
+  const result = run(dir, ["init", "--bogus"]);
+  assert.equal(result.code, 2);
+  assert.equal(result.stdout, "");
+  assert.match(result.stderr, /Unknown option/);
+  assert.equal(fs.existsSync(path.join(dir, "openspec")), false);
+});
+
+test("check without a ledger stays a failure", () => {
+  const dir = project({});
+  const result = run(dir, ["check"]);
+  assert.equal(result.code, 1);
+  assert.match(result.stderr, /^\[ledger\] openspec\/spec-ids\.yaml does not exist\./);
+  assert.equal(fs.existsSync(path.join(dir, "openspec/spec-ids.yaml")), false);
+});
+
+test("prefix add without a ledger stays a failure", () => {
+  const dir = project({});
+  const result = run(dir, ["prefix", "add", "RWD", "--capability", "widget-rules"]);
+  assert.equal(result.code, 1);
+  assert.equal(result.stdout, "");
+  assert.equal(result.stderr, "[ledger] openspec/spec-ids.yaml does not exist.\n");
+  assert.equal(fs.existsSync(path.join(dir, "openspec/spec-ids.yaml")), false);
+});
+
+test("an init temporary write failure creates no ledger", (t) => {
+  if (process.getuid?.() === 0) {
+    t.skip("root can write a read-only directory");
+    return;
+  }
+  const dir = project({});
+  const openspec = path.join(dir, "openspec");
+  fs.mkdirSync(openspec);
+  fs.chmodSync(openspec, 0o500);
+  try {
+    const result = run(dir, ["init"]);
+    assert.equal(result.code, 1);
+    assert.equal(result.stdout, "");
+    assert.match(result.stderr, /EACCES|permission denied/i);
+    assert.deepEqual(fs.readdirSync(openspec), []);
+  } finally {
+    fs.chmodSync(openspec, 0o700);
+  }
+});
+
+for (const code of ["EPERM", "ENOSYS", "ENOTSUP", "EOPNOTSUPP"]) {
+  test(`init falls back when hard links fail with ${code}`, () => {
+    const dir = project({});
+    const result = runInitWithLinkError(dir, code);
+    assert.equal(result.code, 0, result.stderr);
+    assert.equal(result.stdout, "Created openspec/spec-ids.yaml.\n");
+    assert.equal(result.stderr, "");
+    assert.equal(
+      fs.readFileSync(path.join(dir, "openspec/spec-ids.yaml"), "utf8"),
+      "prefixes: {}\nretired: []\n",
+    );
+    assert.deepEqual(fs.readdirSync(path.join(dir, "openspec")), ["spec-ids.yaml"]);
+  });
+}
+
+test("init fallback refuses a ledger created after the read", () => {
+  const dir = project({});
+  fs.mkdirSync(path.join(dir, "openspec"));
+  const result = runInitWithLinkError(dir, "ENOSYS", true);
+  assert.equal(result.code, 1);
+  assert.equal(result.stdout, "");
+  assert.equal(result.stderr, "openspec/spec-ids.yaml already exists.\n");
+  assert.equal(
+    fs.readFileSync(path.join(dir, "openspec/spec-ids.yaml"), "utf8"),
+    "created concurrently\n",
+  );
+  assert.deepEqual(fs.readdirSync(path.join(dir, "openspec")), ["spec-ids.yaml"]);
+});
+
+test("init reports a hard-link failure and removes the temporary", () => {
+  const dir = project({});
+  fs.mkdirSync(path.join(dir, "openspec"));
+  const result = runInitWithLinkError(dir, "EIO");
+  assert.equal(result.code, 1);
+  assert.equal(result.stdout, "");
+  assert.match(result.stderr, /simulated EIO/);
+  assert.deepEqual(fs.readdirSync(path.join(dir, "openspec")), []);
 });

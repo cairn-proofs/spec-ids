@@ -149,6 +149,7 @@ test("PKG-003.01 main entry exports every promised operation", () => {
     "readRepository",
     "readBase",
     "check",
+    "init",
     "newId",
     "prefixAdd",
     "retire",

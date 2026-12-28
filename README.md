@@ -37,8 +37,12 @@ without `npx`.
 Each command reads the project in the current directory. The ledger is
 `openspec/spec-ids.yaml`. Run the command with `npx spec-ids`:
 
+In a new repository, run `spec-ids init` first. It creates the ledger with no prefixes and no
+retired identifiers.
+
 ```sh
 npx spec-ids check
+npx spec-ids init
 npx spec-ids new WID
 npx spec-ids new WID-001
 npx spec-ids prefix add RWD --capability widget-rules
@@ -49,15 +53,18 @@ npx spec-ids sync
 
 1. `check` runs every identifier rule. It writes each failure to standard error and a count
    to standard output. The base ref is `HEAD` unless `--base` names another ref.
-2. `new <PREFIX>` writes the next requirement identifier. `new <PREFIX-NNN>` writes the next
+2. `init` (`spec-ids init`) creates `openspec/spec-ids.yaml` with `prefixes: {}` and
+   `retired: []`, and the `openspec` directory when it does not exist. It refuses to replace
+   an existing ledger.
+3. `new <PREFIX>` writes the next requirement identifier. `new <PREFIX-NNN>` writes the next
    scenario identifier of that requirement. `new` writes no file.
-3. `prefix add` adds a prefix for a capability to the ledger and writes
+4. `prefix add` adds a prefix for a capability to the ledger and writes
    `Added prefix <PREFIX> for capability <name>.`.
-4. `retire` adds a retired entry with the reason and, when `--replaced-by` is present, the
+5. `retire` adds a retired entry with the reason and, when `--replaced-by` is present, the
    replacement. It writes `Retired <ID>.`.
-5. `show` writes `live`, `retired` or `unknown` for an identifier, with its headings or its
+6. `show` writes `live`, `retired` or `unknown` for an identifier, with its headings or its
    retired entry. It exits 0 for each state.
-6. `sync` raises `next` of each prefix to one more than its highest live requirement number
+7. `sync` raises `next` of each prefix to one more than its highest live requirement number
    after a merge. It writes `<PREFIX>: next <old> -> <new>` for each change, or
    `next is up to date.`.
 
@@ -88,7 +95,7 @@ console.log(failures.length === 0 ? "spec identifiers: ok" : failures.join("\n")
 ```
 
 `parseSpec`, `parseSpecs`, `parseLedger`, `addPrefix`, `addRetired`, `setNext`, `check`,
-`newId`, `prefixAdd`, `retire`, `show` and `sync` are also exported. The command functions do
+`init`, `newId`, `prefixAdd`, `retire`, `show` and `sync` are also exported. The command functions do
 no I/O: they return the output lines, the exit status and, when they edit the ledger, the new
 ledger text.
 

@@ -21,6 +21,7 @@ const USAGE = `Usage: spec-ids <command> [options]
 
 Commands:
   check [--base <ref>]                 Check the identifiers of the main specs.
+  init                                 Create an empty ledger.
   new <PREFIX>                         Write the next requirement identifier.
   new <PREFIX-NNN>                     Write the next scenario identifier.
   prefix add <PREFIX> --capability <name>
@@ -94,6 +95,11 @@ const commands: Record<string, CommandSpec> = {
     options: { base: { type: "string" } },
     load: () => import("./commands/check.ts"),
     validate: (values, positionals) => exact(positionals, 0, "spec-ids check [--base <ref>]") ?? checkBase(values),
+  },
+  init: {
+    options: {},
+    load: () => import("./commands/init.ts"),
+    validate: (_values, positionals) => exact(positionals, 0, "spec-ids init"),
   },
   new: {
     options: {},
