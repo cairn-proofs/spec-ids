@@ -53,14 +53,18 @@ function lineIndent(text: string, offset: number): string {
  * Replaces the range `[start, end)` with `block` and keeps the line structure around it.
  *
  * The block starts on a new line when the text before the range is not at a line start.
- * It ends with a line break when the text after the range continues on the same line, or
- * when the file ended with a line break.
+ * It ends with a line break when it starts at a line start, when the text after the range
+ * continues on the same line, or when the file ended with a line break.
  */
 function replaceRange(text: string, start: number, end: number, block: string): string {
   const before = text.slice(0, start);
   const after = text.slice(end);
-  const lead = before === "" || before.endsWith("\n") ? "" : "\n";
-  const trail = after === "" ? (text.endsWith("\n") ? "\n" : "") : after.startsWith("\n") ? "" : "\n";
+  const atLineStart = before === "" || before.endsWith("\n");
+  const lead = atLineStart ? "" : "\n";
+  // A block that starts at a line start fills whole lines, so it needs its own line break
+  // even when a blank line follows. Otherwise the line break of that blank line ends the block.
+  const trail =
+    after === "" ? (text.endsWith("\n") ? "\n" : "") : !atLineStart && after.startsWith("\n") ? "" : "\n";
   const head = lead === "" ? before : before.replace(/[ \t]+$/, "");
   return head + lead + block + trail + after;
 }

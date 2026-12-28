@@ -371,3 +371,22 @@ test("LDG-004.01 scalar values round-trip through YAML quoting", () => {
     assert.equal(ledger!.retired.get("WID-4")!.replacedBy, "RWD-2");
   }
 });
+
+test("LDG-004.01 addPrefix keeps the blank line before a comment that follows the last entry", () => {
+  const text =
+    "prefixes:\n  LHD:\n    capability: license-headers\n    next: 11\n\n# The retired identifiers.\nretired: []\n";
+  const edited = addPrefix(text, "REL", "release-pipeline");
+  assert.equal(
+    edited,
+    "prefixes:\n  LHD:\n    capability: license-headers\n    next: 11\n  REL:\n    capability: release-pipeline\n    next: 1\n\n# The retired identifiers.\nretired: []\n",
+  );
+});
+
+test("LDG-004.01 addRetired keeps the blank line before a comment that follows the last item", () => {
+  const text = "prefixes: {}\nretired:\n  - id: WID-001\n    reason: moved\n\n# The end.\n";
+  const edited = addRetired(text, { id: "WID-002", reason: "merged" });
+  assert.equal(
+    edited,
+    "prefixes: {}\nretired:\n  - id: WID-001\n    reason: moved\n  - id: WID-002\n    reason: merged\n\n# The end.\n",
+  );
+});
