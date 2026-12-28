@@ -130,6 +130,53 @@ test("CMD-001.02 ledger with a failure stays unchanged", () => {
   assert.equal(fs.readFileSync(path.join(dir, "openspec/spec-ids.yaml"), "utf8"), broken);
 });
 
+test("CMD-003.04 unknown prefix on the command line", () => {
+  const dir = project({ "openspec/spec-ids.yaml": PRS_ONLY });
+  const ledgerPath = path.join(dir, "openspec/spec-ids.yaml");
+  const before = fs.readFileSync(ledgerPath, "utf8");
+  const result = run(dir, ["new", "XYZ"]);
+  assert.equal(result.code, 1);
+  assert.equal(result.stdout, "");
+  assert.equal(
+    result.stderr,
+    "prefix XYZ is not in openspec/spec-ids.yaml. " +
+      "Run spec-ids prefix add XYZ --capability <name> first.\n",
+  );
+  assert.equal(fs.readFileSync(ledgerPath, "utf8"), before);
+  assert.deepEqual(fs.readdirSync(path.join(dir, "openspec")), ["spec-ids.yaml"]);
+});
+
+test("CMD-004.05 unknown requirement on the command line", () => {
+  const dir = project({
+    "openspec/spec-ids.yaml": PRS_ONLY,
+    "openspec/specs/parsing/spec.md": "### Requirement: PRS-001 Existing\n",
+  });
+  const files = [
+    path.join(dir, "openspec/spec-ids.yaml"),
+    path.join(dir, "openspec/specs/parsing/spec.md"),
+  ];
+  const before = files.map((file) => fs.readFileSync(file, "utf8"));
+  const result = run(dir, ["new", "PRS-099"]);
+  assert.equal(result.code, 1);
+  assert.equal(result.stdout, "");
+  assert.equal(
+    result.stderr,
+    "requirement PRS-099 is not in the main specs or in an open change spec. " +
+      "Add its heading to a spec below openspec/changes/<change>/specs/ and run the " +
+      "command again.\n",
+  );
+  assert.deepEqual(
+    files.map((file) => fs.readFileSync(file, "utf8")),
+    before,
+  );
+  assert.deepEqual(fs.readdirSync(path.join(dir, "openspec"), { recursive: true }).sort(), [
+    "spec-ids.yaml",
+    "specs",
+    "specs/parsing",
+    "specs/parsing/spec.md",
+  ]);
+});
+
 test("CMD-002.01 unknown command", () => {
   const dir = project(passing);
   const result = run(dir, ["list"]);
