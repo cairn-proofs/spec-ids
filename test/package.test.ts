@@ -133,6 +133,14 @@ test("PKG-004.01 help loads no YAML parser and no command code", () => {
   assert.ok(!urls.some((url) => url.includes("/src/commands/")), urls.join("\n"));
 });
 
+test("PKG-004 help after a command loads no YAML parser and no command code", () => {
+  const { code, urls } = loaded(["new", "--help"]);
+  assert.equal(code, 0);
+  assert.ok(!urls.some((url) => url.includes("yaml")), urls.join("\n"));
+  assert.ok(!urls.some((url) => url.includes("/src/cli/commands/")), urls.join("\n"));
+  assert.ok(!urls.some((url) => url.includes("/src/commands/")), urls.join("\n"));
+});
+
 test("PKG-003.01 main entry exports every promised operation", () => {
   const exported = library as unknown as Record<string, unknown>;
   for (const name of [
