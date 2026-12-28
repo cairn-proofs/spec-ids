@@ -76,7 +76,9 @@ export function run({ invoke, needsBase, baseRef, create }: RunOptions): number 
     try {
       if (create) {
         fs.mkdirSync(path.dirname(ledgerPath), { recursive: true });
-        fs.writeFileSync(temporaryPath, result.ledger);
+      }
+      fs.writeFileSync(temporaryPath, result.ledger);
+      if (create) {
         try {
           // A hard link publishes the complete file and fails when the path exists.
           fs.linkSync(temporaryPath, ledgerPath);
@@ -98,7 +100,6 @@ export function run({ invoke, needsBase, baseRef, create }: RunOptions): number 
           fs.renameSync(temporaryPath, ledgerPath);
         }
       } else {
-        fs.writeFileSync(temporaryPath, result.ledger);
         fs.renameSync(temporaryPath, ledgerPath);
       }
     } catch (error) {
