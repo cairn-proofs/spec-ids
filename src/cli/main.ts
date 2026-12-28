@@ -4,8 +4,8 @@
  *
  * This module imports only Node built-ins. It holds the command table and the option table
  * of each command, parses the arguments, and loads the code of only the command that runs.
- * Thus `spec-ids --help` loads no YAML parser and no command code, and an unknown option
- * loads no command code.
+ * Thus `spec-ids --help` and `spec-ids <command> --help` load no YAML parser and no
+ * command code, and an unknown option loads no command code.
  */
 import process from "node:process";
 import { parseArgs } from "node:util";
@@ -157,10 +157,27 @@ const commands: Record<string, CommandSpec> = {
   },
 };
 
+/** Writes the shared usage text to standard output and returns status 0. */
+function writeUsage(): number {
+  process.stdout.write(`${USAGE}\n`);
+  return 0;
+}
+
 /** Writes a usage error and returns status 2. */
 function usageError(message: string): number {
   process.stderr.write(`${message}\n${USAGE}\n`);
   return 2;
+}
+
+/**
+ * Returns true when the arguments ask for usage after a known command.
+ * The check runs before parseArgs so an invalid sibling argument cannot hide `--help`.
+ * After `--`, `--help` is a positional argument, not a request for the usage.
+ */
+function commandHelpRequested(args: string[]): boolean {
+  if (args[0] !== "prefix" && !Object.hasOwn(commands, args[0])) return false;
+  const end = args.indexOf("--", 1);
+  return args.slice(1, end === -1 ? undefined : end).includes("--help");
 }
 
 /** Reads the version from package.json at the time of the call, then writes it. */
@@ -173,10 +190,11 @@ async function version(): Promise<number> {
 
 const args = process.argv.slice(2);
 if (args[0] === "--help") {
-  process.stdout.write(`${USAGE}\n`);
-  process.exitCode = 0;
+  process.exitCode = writeUsage();
 } else if (args[0] === "--version") {
   process.exitCode = await version();
+} else if (commandHelpRequested(args)) {
+  process.exitCode = writeUsage();
 } else {
   let name: string | undefined;
   let rest: string[];
@@ -201,7 +219,9 @@ if (args[0] === "--help") {
       const values = parsed.values as Record<string, string | undefined>;
       const invalid = spec.validate(values, parsed.positionals);
       process.exitCode =
-        invalid !== undefined ? usageError(invalid) : await spec.load().then((module) => module.run(values, parsed.positionals));
+        invalid !== undefined
+          ? usageError(invalid)
+          : await spec.load().then((module) => module.run(values, parsed.positionals));
     }
   }
 }

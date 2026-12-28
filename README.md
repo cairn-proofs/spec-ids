@@ -71,7 +71,8 @@ npx spec-ids sync
    after a merge. It writes `<PREFIX>: next <old> -> <new>` for each change, or
    `next is up to date.`.
 
-`--help` writes the usage and `--version` writes the version.
+`spec-ids --help` and `spec-ids <command> --help` write the usage and exit with status 0.
+`spec-ids --version` writes the version.
 
 The exit status is 0 on success, 1 when a rule or a command fails, and 2 on a usage error such
 as an unknown command or a malformed identifier. A command that edits the ledger writes the

@@ -218,6 +218,108 @@ test("help", () => {
   assert.match(result.stdout, /^Usage: spec-ids /);
 });
 
+test("CMD-011.01 Help after new", () => {
+  const dir = project(passing);
+  const result = run(dir, ["new", "--help"]);
+  assert.equal(result.code, 0, result.stderr);
+  assert.equal(result.stdout, run(dir, ["--help"]).stdout);
+  assert.equal(result.stderr, "");
+});
+
+test("CMD-011.02 Help after other arguments", () => {
+  const dir = project(passing);
+  const ledger = fs.readFileSync(path.join(dir, "openspec/spec-ids.yaml"), "utf8");
+  const result = run(dir, ["retire", "WID-001", "--help"]);
+  assert.equal(result.code, 0, result.stderr);
+  assert.equal(result.stdout, run(dir, ["--help"]).stdout);
+  assert.equal(result.stderr, "");
+  assert.equal(fs.readFileSync(path.join(dir, "openspec/spec-ids.yaml"), "utf8"), ledger);
+});
+
+test("CMD-011.03 Help without a ledger", () => {
+  const dir = project({});
+  const result = run(dir, ["show", "--help"]);
+  assert.equal(result.code, 0, result.stderr);
+  assert.equal(result.stdout, run(dir, ["--help"]).stdout);
+  assert.equal(result.stderr, "");
+});
+
+test("CMD-011.04 Help after prefix", () => {
+  const dir = project(passing);
+  const result = run(dir, ["prefix", "--help"]);
+  assert.equal(result.code, 0, result.stderr);
+  assert.equal(result.stdout, run(dir, ["--help"]).stdout);
+  assert.equal(result.stderr, "");
+});
+
+test("CMD-011.05 Help after a double dash", () => {
+  const dir = project(passing);
+  const result = run(dir, ["new", "--", "--help"]);
+  assert.equal(result.code, 2);
+  assert.equal(result.stdout, "");
+  assert.match(result.stderr, /Usage: spec-ids <command> \[options\]/);
+});
+
+test("CMD-011.06 Help after an unknown command", () => {
+  const dir = project(passing);
+  const result = run(dir, ["list", "--help"]);
+  assert.equal(result.code, 2);
+  assert.equal(result.stdout, "");
+  assert.match(result.stderr, /Usage: spec-ids <command> \[options\]/);
+});
+
+test("CMD-011 help after each command", () => {
+  const dir = project(passing);
+  const expected = run(dir, ["--help"]).stdout;
+  const ledgerPath = path.join(dir, "openspec/spec-ids.yaml");
+  const ledger = fs.readFileSync(ledgerPath, "utf8");
+  const cases = [
+    ["check", "--help"],
+    ["check", "--bogus", "--help"],
+    ["init", "--help"],
+    ["new", "--help"],
+    ["new", "PRS", "--help"],
+    ["prefix", "--help"],
+    ["prefix", "add", "--help"],
+    ["prefix", "add", "RWD", "--capability", "widget-rules", "--help"],
+    ["retire", "--help"],
+    ["show", "--help"],
+    ["sync", "--help"],
+  ];
+  for (const args of cases) {
+    const label = args.join(" ");
+    const result = run(dir, args);
+    assert.equal(result.code, 0, `${label}: ${result.stderr}`);
+    assert.equal(result.stdout, expected, label);
+    assert.equal(result.stderr, "", label);
+    assert.equal(fs.readFileSync(ledgerPath, "utf8"), ledger, label);
+  }
+});
+
+test("CMD-011 help before a double dash", () => {
+  const dir = project(passing);
+  const result = run(dir, ["new", "--help", "--", "extra"]);
+  assert.equal(result.code, 0, result.stderr);
+  assert.equal(result.stdout, run(dir, ["--help"]).stdout);
+  assert.equal(result.stderr, "");
+});
+
+test("CMD-011 help matches only the exact argument", () => {
+  const dir = project(passing);
+  const cases = [
+    ["new", "--help=x"],
+    ["new", "--reason=--help"],
+  ];
+  for (const args of cases) {
+    const label = args.join(" ");
+    const result = run(dir, args);
+    assert.equal(result.code, 2, `${label}: ${result.stderr}`);
+    assert.equal(result.stdout, "", label);
+    assert.match(result.stderr, /Unknown option/, label);
+    assert.match(result.stderr, /Usage: spec-ids <command> \[options\]/, label);
+  }
+});
+
 test("prefix add writes the ledger atomically", () => {
   const dir = project({ "openspec/spec-ids.yaml": LEDGER });
   const result = run(dir, ["prefix", "add", "RWD", "--capability", "widget-rules"]);
