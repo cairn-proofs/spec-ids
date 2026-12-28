@@ -169,6 +169,17 @@ function usageError(message: string): number {
   return 2;
 }
 
+/**
+ * Returns true when the arguments ask for usage after a known command.
+ * The check runs before parseArgs so an invalid sibling argument cannot hide `--help`.
+ * After `--`, `--help` is a positional argument, not a request for the usage.
+ */
+function commandHelpRequested(args: string[]): boolean {
+  if (args[0] !== "prefix" && !Object.hasOwn(commands, args[0])) return false;
+  const end = args.indexOf("--", 1);
+  return args.slice(1, end === -1 ? undefined : end).includes("--help");
+}
+
 /** Reads the version from package.json at the time of the call, then writes it. */
 async function version(): Promise<number> {
   const fs = await import("node:fs");
@@ -182,44 +193,35 @@ if (args[0] === "--help") {
   process.exitCode = writeUsage();
 } else if (args[0] === "--version") {
   process.exitCode = await version();
+} else if (commandHelpRequested(args)) {
+  process.exitCode = writeUsage();
 } else {
-  // Check before parseArgs so an invalid sibling argument cannot hide a help request.
-  // After `--`, `--help` is a positional argument, not a request for the usage.
-  const doubleDash = args.indexOf("--");
-  const commandArgs = args.slice(1, doubleDash === -1 ? undefined : doubleDash);
-  if (
-    (args[0] === "prefix" || Object.hasOwn(commands, args[0])) &&
-    commandArgs.includes("--help")
-  ) {
-    process.exitCode = writeUsage();
+  let name: string | undefined;
+  let rest: string[];
+  if (args[0] === "prefix") {
+    name = args[1] === "add" ? "prefix add" : undefined;
+    rest = args.slice(2);
   } else {
-    let name: string | undefined;
-    let rest: string[];
-    if (args[0] === "prefix") {
-      name = args[1] === "add" ? "prefix add" : undefined;
-      rest = args.slice(2);
-    } else {
-      name = args[0];
-      rest = args.slice(1);
+    name = args[0];
+    rest = args.slice(1);
+  }
+  const spec = name !== undefined && Object.hasOwn(commands, name) ? commands[name] : undefined;
+  if (!spec) {
+    process.exitCode = usageError(name === undefined ? "missing command" : `unknown command: ${name}`);
+  } else {
+    let parsed: ReturnType<typeof parseArgs> | undefined;
+    try {
+      parsed = parseArgs({ args: rest, options: spec.options, allowPositionals: true, strict: true });
+    } catch (error) {
+      process.exitCode = usageError((error as Error).message);
     }
-    const spec = name !== undefined && Object.hasOwn(commands, name) ? commands[name] : undefined;
-    if (!spec) {
-      process.exitCode = usageError(name === undefined ? "missing command" : `unknown command: ${name}`);
-    } else {
-      let parsed: ReturnType<typeof parseArgs> | undefined;
-      try {
-        parsed = parseArgs({ args: rest, options: spec.options, allowPositionals: true, strict: true });
-      } catch (error) {
-        process.exitCode = usageError((error as Error).message);
-      }
-      if (parsed) {
-        const values = parsed.values as Record<string, string | undefined>;
-        const invalid = spec.validate(values, parsed.positionals);
-        process.exitCode =
-          invalid !== undefined
-            ? usageError(invalid)
-            : await spec.load().then((module) => module.run(values, parsed.positionals));
-      }
+    if (parsed) {
+      const values = parsed.values as Record<string, string | undefined>;
+      const invalid = spec.validate(values, parsed.positionals);
+      process.exitCode =
+        invalid !== undefined
+          ? usageError(invalid)
+          : await spec.load().then((module) => module.run(values, parsed.positionals));
     }
   }
 }
