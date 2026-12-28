@@ -30,6 +30,7 @@ npm run vuln
 ```
 
 `npm run check` runs `typecheck`, `lint`, `test`, `sast` and `vuln` in that order, and stops at the first failure.
+The workflow `.github/workflows/build.yml` runs it on each pull request, on each push to `main`, and by hand. The job is named `check`.
 
 1. `npm run lint` runs [Biome](https://biomejs.dev) on `src/`, `scripts/` and `test/`. A warning fails the run.
    `biome.json` lists the skipped files and the two style rules that are off. To accept a finding, add a `biome-ignore`
