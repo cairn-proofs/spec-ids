@@ -66,6 +66,18 @@ test("CMD-010.05 existing ledger with a failure", () => {
   assert.equal(result.ledger, undefined);
 });
 
+test("CMD-010.05 existing ledger with a ledger failure", () => {
+  const invalid = ledger("  WID:\n    capability: widget-parsing\n");
+  const failures: string[] = [];
+  parseLedger(invalid, failures);
+  assert.notDeepEqual(failures, []);
+  const result = init({ files: { [LEDGER]: invalid } });
+  assert.equal(result.code, 1);
+  assert.deepEqual(result.stdout, []);
+  assert.deepEqual(result.stderr, ["openspec/spec-ids.yaml already exists."]);
+  assert.equal(result.ledger, undefined);
+});
+
 test("CMD-003.01 ledger value", () => {
   const result = newId({ files: { [LEDGER]: ledger(PRS) } }, "PRS");
   assert.deepEqual(result.stdout, ["PRS-029"]);
