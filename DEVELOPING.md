@@ -44,6 +44,23 @@ npm run vuln
 `npm test` runs the tests from source with the Node.js test runner. The tests that need a
 process run `node src/cli/main.ts` in temporary git repositories.
 
+## Release
+
+The workflow `.github/workflows/release.yml` runs on each `v*` tag. It checks that the tag is `v` and the `version` of
+`package.json`, and that the tagged commit is on `main`. It runs `typecheck`, `lint`, `test` and `sast`, packs the
+package with `npm pack`, signs the tarball with a build provenance attestation, and attaches it to the release of the
+tag. When no release exists, it creates a draft. A maintainer reviews the draft and publishes it. The workflow does not
+run `vuln`, so a new advisory cannot stop a release build. Run `npm run vuln` before you tag. It does not publish to the
+npm registry.
+
+To release:
+
+1. Set `version` in `package.json` and merge the change to `main`.
+2. Tag the merge commit `v<version>` and push the tag.
+3. Check the draft release and publish it.
+
+To check a downloaded tarball, run `gh attestation verify <file> --repo cairn-proofs/spec-ids`.
+
 ## Store parity
 
 `scripts/compare-store.ts` compares the rule output of this tool with the checker of

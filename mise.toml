@@ -3,6 +3,7 @@
 node = "26.13.0"
 "npm:@fission-ai/openspec" = "2.4.2"
 # Static analysis for security faults in src/, scripts/ and test/, with the rules of .semgrep/rules.yml. Run: npm run sast
-"aqua:opengrep/opengrep" = "2.2.0"
+# The github backend, because the aqua registry has no Linux build of Opengrep. mise.lock holds a checksum for each platform.
+"github:opengrep/opengrep" = { version = "2.2.0", platforms = { macos-arm64 = { asset_pattern = "opengrep_osx_arm64" }, macos-x64 = { asset_pattern = "opengrep_osx_x86" }, linux-arm64 = { asset_pattern = "opengrep_linux_aarch64" }, linux-x64 = { asset_pattern = "opengrep_linux_x86" } } }
 # Scans package-lock.json for known advisories. Run: npm run vuln
 "aqua:google/osv-scanner" = "2.8.0"
