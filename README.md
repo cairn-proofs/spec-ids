@@ -17,7 +17,7 @@ GitHub issues to OpenSpec changes.
 Install the library and the `spec-ids` and `openspec-issue-link` commands from a git tag:
 
 ```sh
-npm install github:cairn-proofs/spec-ids#v0.2.2
+npm install github:cairn-proofs/spec-ids#v0.3.0
 ```
 
 The install builds the TypeScript sources, so no step after it is necessary. The package needs
@@ -31,17 +31,17 @@ To install the `spec-ids` and `openspec-issue-link` commands with
 
 ```toml
 [tools]
-"npm:https://github.com/cairn-proofs/spec-ids/releases/download/v0.2.2/cairn-proofs-spec-ids-0.2.2.tgz" = "latest"
+"npm:https://github.com/cairn-proofs/spec-ids/releases/download/v0.3.0/cairn-proofs-spec-ids-0.3.0.tgz" = "latest"
 ```
 
-Then run `mise install`. The line names the package file of the release `v0.2.2`, which holds
+Then run `mise install`. The line names the package file of the release `v0.3.0`, which holds
 the built sources, so the install runs no build and needs no `allow_builds` option. The
 version `latest` has no effect on the release, because the URL selects it. To move to another
-release, change `v0.2.2` and `0.2.2` in the URL. mise puts
+release, change `v0.3.0` and `0.3.0` in the URL. mise puts
 both commands on the `PATH`, so you can run `spec-ids check` without `npx`. The project needs
 Node.js 22.20 or later.
 
-The shorter line `"npm:github:cairn-proofs/spec-ids" = "v0.2.2"` installs the git tag without a
+The shorter line `"npm:github:cairn-proofs/spec-ids" = "v0.3.0"` installs the git tag without a
 build, and the install has no `dist` directory, so the `spec-ids` command fails.
 
 ## Commands
