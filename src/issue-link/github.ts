@@ -68,7 +68,14 @@ export function githubRequest(
 
     const response = await send(url, init);
     const text = await response.text();
-    const body: unknown = text === "" ? null : JSON.parse(text);
+    let body: unknown = null;
+    try {
+      body = text === "" ? null : JSON.parse(text);
+    } catch (error) {
+      // A non-2xx response can be an HTML error page. Keep its HTTP status
+      // and use the status text below instead of the JSON parse error.
+      if (response.ok) throw error;
+    }
     if (response.ok) {
       return { data: body };
     }

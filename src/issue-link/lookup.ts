@@ -12,9 +12,11 @@ import { listChanges, openspecYamlPath, readIssueKey, type ListChanges } from ".
 export async function issueForChange(cwd: string, change: string, list: ListChanges = listChanges): Promise<string | null> {
   const path = await openspecYamlPath(cwd, change, list);
   const raw = await readIssueKey(path);
-  if (raw === null) return null;
-  const ref = typeof raw === "string" || typeof raw === "number" ? parseIssueRef(String(raw)) : null;
-  if (ref === null || ref.slug === null) {
+  if (raw === undefined) return null;
+  // parseIssueRef also accepts the forms of the command argument. A file
+  // record is canonical only when the parsed value reproduces the raw text.
+  const ref = typeof raw === "string" ? parseIssueRef(raw) : null;
+  if (ref === null || ref.slug === null || formatIssueRef(ref.slug, ref.number) !== raw) {
     throw new LinkError(`${path}: ${JSON.stringify(raw)} is not an owner/repo#number issue`);
   }
   return formatIssueRef(ref.slug, ref.number);

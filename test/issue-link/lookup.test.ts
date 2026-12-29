@@ -22,11 +22,11 @@ test("issueForChange returns the recorded slug", async () => {
   assert.equal(await issueForChange("/ignored", "add-x", list), "cairn-proofs/x#5");
 });
 
-test("issueForChange accepts an unquoted slug or a URL and returns the slug", async () => {
+test("issueForChange accepts an unquoted slug, and rejects a URL", async () => {
   assert.equal(await issueForChange("/", "add-x", await project("x-github-issue: cairn-proofs/x#5\n")), "cairn-proofs/x#5");
-  assert.equal(
-    await issueForChange("/", "add-x", await project("x-github-issue: https://github.com/cairn-proofs/x/issues/5\n")),
-    "cairn-proofs/x#5",
+  await assert.rejects(
+    issueForChange("/", "add-x", await project("x-github-issue: https://github.com/cairn-proofs/x/issues/5\n")),
+    LinkError,
   );
 });
 
@@ -34,8 +34,10 @@ test("issueForChange returns null when the change records no issue", async () =>
   assert.equal(await issueForChange("/", "add-x", await project("schema: a\n")), null);
 });
 
-test("issueForChange rejects a value without a repository, and a non-scalar value", async () => {
+test("issueForChange rejects a value without a repository, an explicit null, and a non-scalar value", async () => {
   await assert.rejects(issueForChange("/", "add-x", await project("x-github-issue: 5\n")), LinkError);
+  await assert.rejects(issueForChange("/", "add-x", await project("x-github-issue: null\n")), LinkError);
+  await assert.rejects(issueForChange("/", "add-x", await project("x-github-issue:\n")), LinkError);
   await assert.rejects(issueForChange("/", "add-x", await project("x-github-issue: [1]\n")), LinkError);
 });
 

@@ -85,12 +85,16 @@ async function readChangeFile(path: string): Promise<string> {
   }
 }
 
-/** The raw value of the issue key in the file, or null when the key is absent. */
+/**
+ * The raw value of the issue key in the file, or undefined when the key is
+ * absent. An explicit null is a value and stays null.
+ */
 export async function readIssueKey(path: string): Promise<unknown> {
   const doc = parseDocument(await readChangeFile(path));
   if (doc.errors.length > 0) {
     throw new LinkError(`${path} is not valid YAML: ${doc.errors[0]?.message}`);
   }
+  if (!doc.has(ISSUE_KEY)) return undefined;
   return doc.get(ISSUE_KEY) ?? null;
 }
 
