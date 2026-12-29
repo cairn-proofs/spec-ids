@@ -13,5 +13,5 @@ prefixes:
     next: 5
   PKG:
     capability: package-distribution
-    next: 5
+    next: 7
 retired: []
