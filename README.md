@@ -1,5 +1,9 @@
 # spec-ids
 
+[![CI](https://github.com/cairn-proofs/spec-ids/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/cairn-proofs/spec-ids/actions/workflows/build.yml)
+[![Release](https://img.shields.io/github/v/release/cairn-proofs/spec-ids)](https://github.com/cairn-proofs/spec-ids/releases/latest)
+[![Node.js](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2Fcairn-proofs%2Fspec-ids%2Fmain%2Fpackage.json&query=%24.engines.node&label=node&color=339933&logo=nodedotjs&logoColor=white)](package.json)
+[![TypeScript](https://img.shields.io/github/package-json/dependency-version/cairn-proofs/spec-ids/dev/typescript?color=3178C6&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![License](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 Create and manage identifiers for requirements and scenarios in OpenSpec projects.
