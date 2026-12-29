@@ -73,18 +73,21 @@ export function withIssueKey(text: string, issue: string): string {
   return String(doc);
 }
 
-/** The raw value of the issue key in the file, or null when the key is absent. */
-export async function readIssueKey(path: string): Promise<unknown> {
-  let text: string;
+/** Read a change file, with a command-friendly error when it is absent. */
+async function readChangeFile(path: string): Promise<string> {
   try {
-    text = await readFile(path, "utf8");
+    return await readFile(path, "utf8");
   } catch (error) {
     if ((error as NodeJS.ErrnoException).code === "ENOENT") {
       throw new LinkError(`${path} does not exist`);
     }
     throw error;
   }
-  const doc = parseDocument(text);
+}
+
+/** The raw value of the issue key in the file, or null when the key is absent. */
+export async function readIssueKey(path: string): Promise<unknown> {
+  const doc = parseDocument(await readChangeFile(path));
   if (doc.errors.length > 0) {
     throw new LinkError(`${path} is not valid YAML: ${doc.errors[0]?.message}`);
   }
@@ -93,15 +96,7 @@ export async function readIssueKey(path: string): Promise<unknown> {
 
 /** Set the issue key in an existing file; leaves the file untouched when it is already correct. */
 export async function writeIssueKey(path: string, issue: string): Promise<void> {
-  let text: string;
-  try {
-    text = await readFile(path, "utf8");
-  } catch (error) {
-    if ((error as NodeJS.ErrnoException).code === "ENOENT") {
-      throw new LinkError(`${path} does not exist`);
-    }
-    throw error;
-  }
+  const text = await readChangeFile(path);
   const next = withIssueKey(text, issue);
   if (next !== text) {
     await writeFile(path, next, "utf8");

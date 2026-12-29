@@ -75,7 +75,7 @@ export function githubRequest(
 
     const responseMessage =
       typeof body === "object" && body !== null && "message" in body
-        ? String((body as { message: unknown }).message)
+        ? String(body.message)
         : response.statusText;
     throw Object.assign(new Error(responseMessage), { status: response.status });
   };

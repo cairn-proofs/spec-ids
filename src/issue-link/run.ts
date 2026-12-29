@@ -108,8 +108,9 @@ export async function run(argv: string[], deps: Dependencies = {}): Promise<numb
     return 0;
   }
   const fieldId = await resolveFieldId(root, values["field-id"]);
+  const request = deps.request ?? githubRequest(resolveToken);
   if (command === "sync") {
-    const ctx = { request: deps.request ?? githubRequest(resolveToken), list: deps.list ?? listChanges, root, fieldId };
+    const ctx = { request, list: deps.list ?? listChanges, root, fieldId };
     let result: SyncResult;
     if (values.change !== undefined) {
       result = await syncFromChange(ctx, values.change);
@@ -130,7 +131,7 @@ export async function run(argv: string[], deps: Dependencies = {}): Promise<numb
   const issue = ref.number;
 
   if (command === "get") {
-    const value = await changeForIssue(deps.request ?? githubRequest(resolveToken), formatIssueRef(slug, issue), fieldId);
+    const value = await changeForIssue(request, formatIssueRef(slug, issue), fieldId);
     if (value === null) {
       err(`field ${fieldId} is not set on ${slug}#${issue}`);
       return 1;
@@ -139,11 +140,11 @@ export async function run(argv: string[], deps: Dependencies = {}): Promise<numb
     return 0;
   }
 
-  validateChangeName(change as string);
+  const changeName = validateChangeName(change as string);
   // Resolve the file before any remote write so the two records cannot diverge.
-  const path = values["no-file"] ? undefined : await openspecYamlPath(root, change as string, deps.list ?? listChanges);
-  await new IssueField(deps.request ?? githubRequest(resolveToken), slug, fieldId).set(issue, change as string);
-  out(`${slug}#${issue}: field ${fieldId} = ${change}`);
+  const path = values["no-file"] ? undefined : await openspecYamlPath(root, changeName, deps.list ?? listChanges);
+  await new IssueField(request, slug, fieldId).set(issue, changeName);
+  out(`${slug}#${issue}: field ${fieldId} = ${changeName}`);
   if (path) {
     const issueRef = formatIssueRef(slug, issue);
     await writeIssueKey(path, issueRef);
