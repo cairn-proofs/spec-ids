@@ -12,7 +12,7 @@ Create and manage identifiers for requirements and scenarios in OpenSpec project
 Install the library and the `spec-ids` command from a git tag:
 
 ```sh
-npm install github:cairn-proofs/spec-ids#v0.1.0
+npm install github:cairn-proofs/spec-ids#v0.2.2
 ```
 
 The install builds the TypeScript sources, so no step after it is necessary. The package needs
@@ -25,12 +25,18 @@ To install the `spec-ids` command with [mise](https://mise.jdx.dev), add this li
 
 ```toml
 [tools]
-"npm:github:cairn-proofs/spec-ids" = { version = "v0.1.1", allow_builds = ["@cairn-proofs/spec-ids"] }
+"npm:https://github.com/cairn-proofs/spec-ids/releases/download/v0.2.2/cairn-proofs-spec-ids-0.2.2.tgz" = "latest"
 ```
 
-Then run `mise install`. The `allow_builds` option lets the package build its TypeScript
-sources during the install. mise puts `spec-ids` on the `PATH`, so you can run `spec-ids check`
-without `npx`.
+Then run `mise install`. The line names the package file of the release `v0.2.2`, which holds
+the built sources, so the install runs no build and needs no `allow_builds` option. The
+version `latest` has no effect on the release, because the URL selects it. To move to another
+release, change `v0.2.2` and `0.2.2` in the URL. mise puts
+`spec-ids` on the `PATH`, so you can run `spec-ids check` without `npx`. The project needs
+Node.js 22.20 or later.
+
+The shorter line `"npm:github:cairn-proofs/spec-ids" = "v0.2.2"` installs the git tag without a
+build, and the install has no `dist` directory, so the `spec-ids` command fails.
 
 ## Commands
 
