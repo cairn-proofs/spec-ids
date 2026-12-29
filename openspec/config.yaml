@@ -5,3 +5,5 @@ presets:
 
 schema: spec-driven
 skillsScope: project
+
+x-github-issue-field: 51495396

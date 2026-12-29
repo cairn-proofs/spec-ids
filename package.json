@@ -1,7 +1,7 @@
 {
   "name": "@cairn-proofs/spec-ids",
   "version": "0.2.2",
-  "description": "Create and manage identifiers for requirements and scenarios in OpenSpec projects",
+  "description": "Create and manage identifiers for requirements and scenarios in OpenSpec projects, and link GitHub issues to OpenSpec changes",
   "license": "MIT",
   "type": "module",
   "engines": {
@@ -14,7 +14,8 @@
     }
   },
   "bin": {
-    "spec-ids": "./dist/cli/main.js"
+    "spec-ids": "./dist/cli/main.js",
+    "openspec-issue-link": "./dist/issue-link/main.js"
   },
   "files": [
     "dist"
