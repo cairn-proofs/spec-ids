@@ -1,11 +1,11 @@
-# Spec Delta
+# issue-link Specification
 
 ## Purpose
 
 Defines the `openspec-issue-link` command, which keeps a link between a GitHub issue and the name
 of its OpenSpec change in two records that agree.
 
-## ADDED Requirements
+## Requirements
 
 ### Requirement: LNK-001 Link records
 
@@ -186,7 +186,7 @@ the user can correct:
 3. A missing or invalid field ID, or a missing token.
 4. A failed GitHub call, with its HTTP status in the message when GitHub sent one.
 
-[LNK-010] states the other failures.
+The next requirement states the other failures.
 
 #### Scenario: LNK-009.01 GitHub refusal
 
