@@ -43,7 +43,8 @@ The workflow `.github/workflows/build.yml` runs it on each pull request, on each
    needs the network.
 
 `npm test` runs the tests from source with the Node.js test runner. The tests that need a
-process run `node src/cli/main.ts` in temporary git repositories.
+process run `node src/cli/main.ts` in temporary git repositories and
+`node src/issue-link/main.ts` in temporary folders.
 
 ## Release
 

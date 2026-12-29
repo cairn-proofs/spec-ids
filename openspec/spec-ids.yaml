@@ -11,6 +11,9 @@ prefixes:
   LDG:
     capability: identifier-ledger
     next: 5
+  LNK:
+    capability: issue-link
+    next: 11
   PKG:
     capability: package-distribution
     next: 7
