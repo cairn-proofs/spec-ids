@@ -114,6 +114,16 @@ test("LNK-006.02 issue <change> prints the recorded slug, and exits 1 when none 
   assert.deepEqual(t.calls, []); // local only: no GitHub call
 });
 
+test("LNK-010 a bare number without --repo or a GitHub origin is rejected", async () => {
+  const p = await project(false);
+  const s = setup();
+  await assert.rejects(
+    run(["--root", p.root, "get", "12"], s),
+    /cannot derive the GitHub repository from 'origin'/,
+  );
+  assert.deepEqual(s.calls, []);
+});
+
 test("LNK-010.02 an invalid change file gives a LinkError", async () => {
   const p = await project(true);
   await writeFile(p.file, "a: [1,\n");

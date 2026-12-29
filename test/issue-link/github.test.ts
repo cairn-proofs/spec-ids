@@ -112,6 +112,51 @@ test("an HTTP error carries the status and the message of the response body", as
   );
 });
 
+test("an HTTP error with a non-JSON body keeps the status and uses the status text", async () => {
+  const { send } = fakeFetch(
+    () =>
+      new Response("<html>bad gateway</html>", {
+        status: 502,
+        statusText: "Bad Gateway",
+        headers: { "Content-Type": "text/html" },
+      }),
+  );
+  await assert.rejects(
+    githubRequest(token, send)("GET /repos/{owner}/{repo}", { owner: "o", repo: "r" }),
+    (error: Error & { status?: number }) => {
+      assert.equal(error.status, 502);
+      assert.equal(error.message, "Bad Gateway");
+      return true;
+    },
+  );
+});
+
+test("LNK-009.01 a non-JSON GitHub error keeps the HTTP status", async () => {
+  const root = await mkdtemp(join(tmpdir(), "oil-github-run-"));
+  await mkdir(join(root, "openspec"), { recursive: true });
+  await writeFile(join(root, "openspec", "config.yaml"), "x-github-issue-field: 51495396\n");
+  const { send } = fakeFetch(
+    () =>
+      new Response("<html>bad gateway</html>", {
+        status: 502,
+        statusText: "Bad Gateway",
+        headers: { "Content-Type": "text/html" },
+      }),
+  );
+  const request = githubRequest(async () => "token", send);
+  await assert.rejects(
+    run(["--repo", "cairn-proofs/x", "--root", root, "set", "12", "add-x", "--no-file"], {
+      request,
+    }),
+    (error: Error) => {
+      assert.ok(error instanceof LinkError);
+      assert.match(error.message, /502/);
+      assert.match(error.message, /Bad Gateway/);
+      return true;
+    },
+  );
+});
+
 test("LNK-009.01 a GitHub refusal becomes a LinkError with the HTTP status", async () => {
   const root = await mkdtemp(join(tmpdir(), "oil-github-run-"));
   await mkdir(join(root, "openspec"), { recursive: true });

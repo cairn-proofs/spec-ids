@@ -4,12 +4,29 @@ import assert from "node:assert/strict";
 import { mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { test } from "node:test";
+import { test, type TestContext } from "node:test";
 import { parse } from "yaml";
 import { LinkError } from "../../src/issue-link/issue-field.ts";
-import { openspecYamlPath, validateChangeName, withIssueKey, writeIssueKey } from "../../src/issue-link/change-file.ts";
+import { listChanges, openspecYamlPath, validateChangeName, withIssueKey, writeIssueKey } from "../../src/issue-link/change-file.ts";
 
 const REF = "cairn-proofs/x#5";
+
+/** Replace PATH for one test, then restore it. */
+function onlyOnPath(t: TestContext, dir: string) {
+  const previous = process.env["PATH"];
+  process.env["PATH"] = dir;
+  t.after(() => {
+    if (previous === undefined) delete process.env["PATH"];
+    else process.env["PATH"] = previous;
+  });
+}
+
+/** A temporary folder with an executable `openspec` script. */
+async function fakeOpenspec(script: string): Promise<string> {
+  const dir = await mkdtemp(join(tmpdir(), "oil-openspec-"));
+  await writeFile(join(dir, "openspec"), `#!/bin/sh\n${script}\n`, { mode: 0o755 });
+  return dir;
+}
 
 test("LNK-001.01 withIssueKey appends the key, double-quoted, when absent", () => {
   assert.equal(
@@ -59,6 +76,33 @@ test("openspecYamlPath resolves under the root the CLI reports", async () => {
 test("openspecYamlPath rejects a change that is not active", async () => {
   const list = async () => ({ root: "/p", names: ["other"] });
   await assert.rejects(openspecYamlPath("/anywhere", "add-x", list), /not an active OpenSpec change/);
+});
+
+test("listChanges reads the active changes and root from openspec list --json", async (t) => {
+  const dir = await mkdtemp(join(tmpdir(), "oil-list-"));
+  const payload = JSON.stringify({ changes: [{ name: "add-x" }], root: { path: dir } });
+  onlyOnPath(t, await fakeOpenspec(`printf '%s' '${payload}'`));
+  assert.deepEqual(await listChanges(dir), { root: dir, names: ["add-x"] });
+});
+
+test("listChanges reports an openspec CLI that is not on PATH", async (t) => {
+  const empty = await mkdtemp(join(tmpdir(), "oil-empty-path-"));
+  onlyOnPath(t, empty);
+  await assert.rejects(listChanges(empty), (error: Error) => {
+    assert.ok(error instanceof LinkError);
+    assert.match(error.message, /the openspec CLI is not on PATH/);
+    return true;
+  });
+});
+
+test("listChanges reports a failing openspec CLI", async (t) => {
+  const dir = await fakeOpenspec("exit 3");
+  onlyOnPath(t, dir);
+  await assert.rejects(listChanges(dir), (error: Error) => {
+    assert.ok(error instanceof LinkError);
+    assert.match(error.message, new RegExp(`openspec list --json failed in ${dir}`));
+    return true;
+  });
 });
 
 test("writeIssueKey edits the file, and fails on a missing one", async () => {

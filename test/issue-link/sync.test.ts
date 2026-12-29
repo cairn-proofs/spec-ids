@@ -108,6 +108,42 @@ test("CLI: sync takes exactly one of --issue and --change", async () => {
   assert.deepEqual(lines, ["in sync: cairn-proofs/x#5 <-> add-x"]);
 });
 
+test("syncFromIssue rejects an explicit null file record without overwriting it", async () => {
+  const p = await project("x-github-issue:\n");
+  const g = github("add-x");
+  await assert.rejects(
+    syncFromIssue({ request: g.request, list: p.list, root: p.root, fieldId: FIELD }, ISSUE),
+    (error: Error) => {
+      assert.ok(error instanceof LinkError);
+      assert.match(error.message, /null is not an owner\/repo#number issue/);
+      return true;
+    },
+  );
+  assert.equal(await readFile(p.file, "utf8"), "x-github-issue:\n");
+  assert.equal(g.state.posts, 0);
+});
+
+test("syncFromChange rejects a URL file record before any GitHub call", async () => {
+  const yaml = "x-github-issue: https://github.com/cairn-proofs/x/issues/5\n";
+  const p = await project(yaml);
+  const g = github(null);
+  let calls = 0;
+  const request: Request = async (route, params) => {
+    calls += 1;
+    return g.request(route, params);
+  };
+  await assert.rejects(
+    syncFromChange({ request, list: p.list, root: p.root, fieldId: FIELD }, "add-x"),
+    (error: Error) => {
+      assert.ok(error instanceof LinkError);
+      assert.match(error.message, /is not an owner\/repo#number issue/);
+      return true;
+    },
+  );
+  assert.equal(calls, 0);
+  assert.equal(await readFile(p.file, "utf8"), yaml);
+});
+
 test("CLI: sync --change fills the field from the file", async () => {
   const p = await project(KEYED);
   const g = github(null);
